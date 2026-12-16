@@ -164,11 +164,12 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   #qdoc,#qdoc *{visibility:visible}
   #qdoc{position:absolute;left:0;top:0;width:100%;border:0;padding:0}
 }
-#lock{position:fixed;inset:0;z-index:1000;background:var(--bg);display:grid;place-items:center;padding:24px}
-#lock[hidden]{display:none}
-#lock .box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;width:100%;max-width:340px;display:grid;gap:12px;text-align:center}
+#lock,#lic{position:fixed;inset:0;z-index:1000;background:var(--bg);display:grid;place-items:center;padding:24px}
+#lock[hidden],#lic[hidden]{display:none}
+#lock .box,#lic .box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;width:100%;max-width:340px;display:grid;gap:12px;text-align:center}
 #lock input{text-align:center;font-size:1.6rem;letter-spacing:.4em}
-body.locked > *:not(#lock){visibility:hidden}
+#lic textarea{font-size:.85rem;font-family:ui-monospace,monospace;min-height:7em}
+body.locked > *:not(#lock):not(#lic){visibility:hidden}
 </style>
 
 <div class="wrap">
@@ -181,7 +182,16 @@ body.locked > *:not(#lock){visibility:hidden}
   </header>
 
   <!-- JOBS -->
-  <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Locked">
+  <div id="lic" hidden role="dialog" aria-modal="true" aria-label="Licence key">
+  <div class="box">
+    <h2 style="margin:0">Enter your licence key</h2>
+    <p class="note" id="lic-why">Site Pad needs a licence key from the person who gave you this app. Paste it below. You only do this once, and it works offline afterwards.</p>
+    <textarea id="lic-key" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Licence key"></textarea>
+    <div class="msg warn" id="lic-msg" hidden></div>
+    <div class="btns" style="justify-content:center"><button class="primary" type="button" id="lic-go">Activate</button><button type="button" id="lic-cancel" hidden>Cancel</button></div>
+  </div>
+</div>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Locked">
   <div class="box">
     <h2 style="margin:0">Site Pad is locked</h2>
     <input id="lk-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN" placeholder="PIN">
@@ -667,6 +677,11 @@ body.locked > *:not(#lock){visibility:hidden}
   <!-- SETTINGS -->
   <section class="view" id="v-setup" hidden>
     <h2>Settings</h2>
+    <div class="card" id="lic-card">
+      <h3>Licence</h3>
+      <p class="note" id="lic-state"></p>
+      <div class="btns"><button type="button" id="lic-change">Enter a new key</button></div>
+    </div>
     <div class="card" id="pin-card">
       <h3>PIN lock</h3>
       <p class="note" id="pin-state"></p>
@@ -1846,6 +1861,54 @@ window.addEventListener('hashchange', show);
 
 DB = loadDB(); ST = DB.settings; J = DB.jobs.find(j => j.id === DB.cur) || DB.jobs[0]; DB.cur = J.id;
 renderBuild();
+/* ---------- Licence key ---------- */
+document.body.appendChild($('#lic'));
+const LIC_ON = true;
+const LIC_PUB = {"kty":"EC","crv":"P-256","x":"vZDoBOr6GT-jL51ubSR3hjm4SIvu0f7Nt6yXV9aiJRM","y":"hNO9e5FSKSAhW5eCHV9OVLeoAfFOeMGDqi5tr_qPyTU"};
+const LKEY = 'sitepad-lic';
+let LIC = null, licOpenedFromSettings = false;
+const b64uBytes = t => { t = t.replace(/-/g,'+').replace(/_/g,'/'); while (t.length % 4) t += '='; const s = atob(t), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+async function licCheck(key){
+  const k = String(key || '').replace(/\s+/g, '');
+  const parts = k.split('.');
+  if (parts.length !== 2) return {ok:false, why:'That is not a valid key. Paste the whole key.'};
+  if (!(window.crypto && crypto.subtle)) return {ok:false, why:'This browser cannot check keys here. Open the app from its https address.'};
+  try {
+    const pk = await crypto.subtle.importKey('jwk', LIC_PUB, {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
+    const good = await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, pk, b64uBytes(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!good) return {ok:false, why:'That key is not valid. Check it was pasted in full.'};
+    const p = JSON.parse(new TextDecoder().decode(b64uBytes(parts[0])));
+    if (p.p !== 'SitePad') return {ok:false, why:'That key is not for this app.'};
+    if (p.e && todayStr() > p.e) return {ok:false, expired:true, why:'This key expired on ' + p.e + '. Ask for a new one.', p};
+    return {ok:true, p, key:k};
+  } catch(e){ return {ok:false, why:'That is not a valid key. Paste the whole key.'}; }
+}
+function licInfoText(){ return LIC ? 'Licensed to ' + (LIC.n || 'this user') + (LIC.e ? '. Valid until ' + LIC.e + '.' : '. No expiry date.') : ''; }
+function licRefresh(){ $('#lic-card').hidden = !LIC_ON; put('lic-state', licInfoText()); }
+function licShow(msg, fromSettings){
+  document.body.classList.add('locked'); $('#lic').hidden = false; $('#lock').hidden = true;
+  licOpenedFromSettings = !!fromSettings; $('#lic-cancel').hidden = !fromSettings || !LIC; $('#lic-key').value = '';
+  pinMsg('#lic-msg', msg || '');
+}
+async function licStart(){
+  if (!LIC_ON){ lockNow(); return; }
+  document.body.classList.add('locked');
+  let key = null; try { key = localStorage.getItem(LKEY); } catch(e){}
+  const r = key ? await licCheck(key) : null;
+  if (r && r.ok){ LIC = r.p; licRefresh(); $('#lic').hidden = true; document.body.classList.remove('locked'); lockNow(); }
+  else { LIC = null; licRefresh(); licShow(r ? r.why : ''); }
+}
+$('#lic-go').addEventListener('click', async () => {
+  const r = await licCheck($('#lic-key').value);
+  if (!r.ok){ pinMsg('#lic-msg', r.why, 'warn'); return; }
+  try { localStorage.setItem(LKEY, r.key); } catch(e){ pinMsg('#lic-msg', 'This browser would not save the key, so you would be asked again each time.', 'warn'); }
+  LIC = r.p; licRefresh(); $('#lic').hidden = true; document.body.classList.remove('locked');
+  if (!licOpenedFromSettings) lockNow();
+});
+$('#lic-cancel').addEventListener('click', () => { $('#lic').hidden = true; document.body.classList.remove('locked'); });
+$('#lic-change').addEventListener('click', () => licShow('', true));
+document.addEventListener('visibilitychange', () => { if (LIC_ON && LIC && document.visibilityState === 'visible' && LIC.e && todayStr() > LIC.e) licShow('This key expired on ' + LIC.e + '. Ask for a new one.'); });
 /* ---------- PIN lock ---------- */
 document.body.appendChild($('#lock'));
 const pinOK = p => /^\d{4,6}$/.test(p);
@@ -1903,7 +1966,7 @@ document.addEventListener('visibilitychange', () => {
 $('#cur-code').innerHTML = CURRENCIES.map(c => `<option value="${c[0]}">${c[1]}${c[0] === 'OTH' ? '' : ' (' + c[0] + ')'}</option>`).join('');
 initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); renderItems(); renderLogo();
 $('#example-banner').hidden = !J.example;
-showTool(); showBt(); refresh(); persist(); show(); pinRefresh(); lockNow();
+showTool(); showBt(); refresh(); persist(); show(); pinRefresh(); licStart();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
 
