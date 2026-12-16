@@ -107,10 +107,10 @@ td small{display:block;color:var(--muted)}
 .line{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
 .line .full{grid-column:1/-1}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(5,1fr);
+  display:grid;grid-template-columns:repeat(6,1fr);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
 .tabs a{display:grid;place-items:center;min-height:58px;text-decoration:none;color:var(--muted);font-family:var(--font-display);
-  font-size:1.05rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-top:3px solid transparent}
+  font-size:1rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-top:3px solid transparent}
 .tabs a[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
 .jobrow{display:grid;gap:8px;padding:12px 0;border-bottom:1px dashed var(--line)}
 .jobrow:last-child{border-bottom:0}
@@ -124,6 +124,21 @@ td small{display:block;color:var(--muted)}
 .logo-prev{max-height:64px;max-width:200px;display:block;border:1px solid var(--line);border-radius:4px;padding:4px;background:#fff}
 pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 
+.bt[hidden]{display:none}
+.paper tr.ghead td{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-bottom:2px solid var(--paper-line);padding-top:16px;color:var(--paper-ink)}
+.paper tr.gsub td{font-weight:600;border-bottom:1px solid var(--paper-ink)}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px dashed var(--line);align-items:start}
+.mrow:last-child{border-bottom:0}
+.mrow .mi{min-width:0;display:grid;gap:2px}
+.mrow .mi b{overflow-wrap:anywhere}
+.mrow .mi small{color:var(--muted);font-size:.82rem}
+.mrow .mc{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;white-space:nowrap}
+.mrow .mb{grid-column:1/-1}
+.mrow .mn{grid-column:1/-1}
+.mrow.st-bought .mi b{text-decoration:line-through;color:var(--muted)}
+.mrow.st-na{border-left:3px solid var(--warn);padding-left:10px}
+.mrow.st-na .mi b{color:var(--warn)}
+.mgroup{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted);padding-top:12px;border-bottom:2px solid var(--ink);padding-bottom:4px}
 /* Quotation, shown as paper in both themes */
 .paper{background:var(--paper);color:var(--paper-ink);border:1px solid var(--line);border-radius:4px;padding:20px;display:grid;gap:16px;font-size:14px}
 .paper h2,.paper h3{color:var(--paper-ink)}
@@ -155,7 +170,7 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   <header class="top">
     <div class="topbar">
       <div class="brand">Site Pad</div>
-      <nav class="nav2" aria-label="Jobs and settings"><a href="#jobs" data-tab="jobs">Jobs</a><a href="#settings" data-tab="settings">Settings</a></nav>
+      <nav class="nav2" aria-label="Jobs and settings"><a href="#jobs" data-tab="jobs">Jobs</a><a href="#list" data-tab="list">List</a><a href="#setup" data-tab="setup">Settings</a></nav>
     </div>
     <div class="jobline"><b id="hd-job">New job</b><span class="savest" id="savest" role="status"></span></div>
   </header>
@@ -226,8 +241,8 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
         <label class="f"><span>Coats</span><input id="p-coats" inputmode="decimal" data-bind="j.paint.coats"></label>
         <label class="f"><span>Coverage (m² per litre)</span><input id="p-cover" inputmode="decimal" data-bind="j.paint.cover"></label>
         <label class="f"><span>Extra for waste (%)</span><input id="p-waste" inputmode="decimal" data-bind="j.paint.waste"></label>
-        <label class="f"><span>Paint price (R per litre)</span><input id="p-price" inputmode="decimal" data-bind="j.paint.price"></label>
-        <label class="f"><span>Labour (R per m²)</span><input id="p-lab" inputmode="decimal" data-bind="j.paint.lab"></label>
+        <label class="f"><span>Paint price (<span class="cs">R</span> per litre)</span><input id="p-price" inputmode="decimal" data-bind="j.paint.price"></label>
+        <label class="f"><span>Labour (<span class="cs">R</span> per m²)</span><input id="p-lab" inputmode="decimal" data-bind="j.paint.lab"></label>
       </div>
       <p class="note">Prices shown are example rates. Replace them with yours. Check the coverage on the tin, it differs per paint.</p>
     </div>
@@ -263,8 +278,8 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
         <label class="f"><span>Joint or gap (mm)</span><input id="f-joint" inputmode="decimal" data-bind="j.floor.joint"></label>
         <label class="f"><span>Covers per box (m²)</span><input id="f-box" inputmode="decimal" data-bind="j.floor.box"></label>
         <label class="f"><span>Waste (%)</span><input id="f-waste" inputmode="decimal" data-bind="j.floor.waste"></label>
-        <label class="f"><span>Price (R per m²)</span><input id="f-price" inputmode="decimal" data-bind="j.floor.price"></label>
-        <label class="f"><span>Labour (R per m²)</span><input id="f-lab" inputmode="decimal" data-bind="j.floor.lab"></label>
+        <label class="f"><span>Price (<span class="cs">R</span> per m²)</span><input id="f-price" inputmode="decimal" data-bind="j.floor.price"></label>
+        <label class="f"><span>Labour (<span class="cs">R</span> per m²)</span><input id="f-lab" inputmode="decimal" data-bind="j.floor.lab"></label>
       </div>
       <p class="note">Planks and tiles keep their own settings, so switching type does not lose your prices. Use about 10% waste for straight lay, 15% for diagonal, more for herringbone.</p>
     </div>
@@ -276,12 +291,12 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
         <label><input type="checkbox" id="f-us" data-bind="j.floor.useSkirt"> Skirting</label>
       </div>
       <div class="row">
-        <label class="f"><span>Underlay (R per m²)</span><input id="f-under" inputmode="decimal" data-bind="j.floor.under"></label>
+        <label class="f"><span>Underlay (<span class="cs">R</span> per m²)</span><input id="f-under" inputmode="decimal" data-bind="j.floor.under"></label>
         <label class="f"><span>Adhesive (kg per m²)</span><input id="f-kg" inputmode="decimal" data-bind="j.floor.kg"></label>
         <label class="f"><span>Adhesive bag (kg)</span><input id="f-bag" inputmode="decimal" data-bind="j.floor.bag"></label>
-        <label class="f"><span>Bag price (R)</span><input id="f-bagp" inputmode="decimal" data-bind="j.floor.bagPrice"></label>
-        <label class="f"><span>Skirting (R per m)</span><input id="f-skp" inputmode="decimal" data-bind="j.floor.skPrice"></label>
-        <label class="f"><span>Fit skirting (R per m)</span><input id="f-skl" inputmode="decimal" data-bind="j.floor.skLab"></label>
+        <label class="f"><span>Bag price (<span class="cs">R</span>)</span><input id="f-bagp" inputmode="decimal" data-bind="j.floor.bagPrice"></label>
+        <label class="f"><span>Skirting (<span class="cs">R</span> per m)</span><input id="f-skp" inputmode="decimal" data-bind="j.floor.skPrice"></label>
+        <label class="f"><span>Fit skirting (<span class="cs">R</span> per m)</span><input id="f-skl" inputmode="decimal" data-bind="j.floor.skLab"></label>
       </div>
     </div>
     <div class="card">
@@ -404,7 +419,7 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
         <div class="row">
           <label class="f"><span>Board length (mm)</span><input id="c-stock" inputmode="decimal" data-bind="j.t.cuts.stock"></label>
           <label class="f"><span>Saw cut width (mm)</span><input id="c-kerf" inputmode="decimal" data-bind="j.t.cuts.kerf"></label>
-          <label class="f"><span>Board price (R)</span><input id="c-price" inputmode="decimal" data-bind="j.t.cuts.price"></label>
+          <label class="f"><span>Board price (<span class="cs">R</span>)</span><input id="c-price" inputmode="decimal" data-bind="j.t.cuts.price"></label>
         </div>
         <label class="f"><span>Pieces needed, one per line as length x quantity (mm)</span><textarea id="c-list" rows="6" data-bind="j.t.cuts.list" data-k="t" spellcheck="false"></textarea></label>
         <div class="big"><b id="c-n">-</b><span>boards</span></div>
@@ -491,6 +506,51 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
     </div>
   </section>
 
+  <!-- BUILD -->
+  <section class="view" id="v-build" hidden>
+    <h2>Building a house</h2>
+    <p class="note">Enter the measurements from your plan, then open each part to see the materials. Tick Include on each page to add it to the quote.</p>
+    <div class="card">
+      <h3>Building measurements</h3>
+      <div class="row">
+        <label class="f"><span>Outside walls, length (m)</span><input id="bm-ext" inputmode="decimal" data-bind="j.b.m.ext"></label>
+        <label class="f"><span>Inside walls, length (m)</span><input id="bm-int" inputmode="decimal" data-bind="j.b.m.int"></label>
+        <label class="f"><span>Wall height (m)</span><input id="bm-h" inputmode="decimal" data-bind="j.b.m.h"></label>
+        <label class="f"><span>Floor area (m²)</span><input id="bm-floor" inputmode="decimal" data-bind="j.b.m.floor"></label>
+        <label class="f"><span>Footprint (m²)</span><input id="bm-foot" inputmode="decimal" data-bind="j.b.m.foot"></label>
+        <label class="f"><span>Outside doors</span><input id="bm-doors" inputmode="decimal" data-bind="j.b.m.doors"></label>
+        <label class="f"><span>Windows</span><input id="bm-wins" inputmode="decimal" data-bind="j.b.m.wins"></label>
+      </div>
+      <dl class="out"><div><dt>Openings taken off the walls</dt><dd id="bm-open">0 m²</dd></div></dl>
+      <p class="note">Wall lengths are measured along the middle of the wall. Door and window sizes are set on the Rooms tab.</p>
+      <div class="btns"><button type="button" data-act="b-fill-rooms">Use floor area from my rooms</button></div>
+    </div>
+    <div class="card">
+      <h3>Common prices</h3>
+      <div class="row">
+        <label class="f"><span>Concrete</span><select id="bp-mix" data-bind="j.b.mat.mix" data-k="t"><option value="ready">Ready-mixed</option><option value="site">Mixed on site</option></select></label>
+        <label class="f"><span>Concrete waste (%)</span><input id="bp-cw" inputmode="decimal" data-bind="j.b.mat.cWaste"></label>
+        <label class="f"><span>Ready-mix (<span class="cs">R</span> per m³)</span><input id="bp-ready" inputmode="decimal" data-bind="j.b.mat.ready"></label>
+        <label class="f"><span>Cement 50 kg bag (<span class="cs">R</span>)</span><input id="bp-cement" inputmode="decimal" data-bind="j.b.mat.cement"></label>
+        <label class="f"><span>Sand (<span class="cs">R</span> per m³)</span><input id="bp-sand" inputmode="decimal" data-bind="j.b.mat.sand"></label>
+        <label class="f"><span>Stone (<span class="cs">R</span> per m³)</span><input id="bp-stone" inputmode="decimal" data-bind="j.b.mat.stone"></label>
+      </div>
+      <p class="note">Prices shown are example rates. Replace them with your supplier prices. Mixes are rules of thumb: mortar and plaster 1 cement : 4 sand, site concrete about 7 bags of cement, 0,5 m³ sand and 0,9 m³ stone per m³. Check with your supplier.</p>
+    </div>
+    <div class="chips" id="bt-chips" role="group" aria-label="Parts of the job">
+      <button class="chip" type="button" data-bt="found">Foundations</button>
+      <button class="chip" type="button" data-bt="walls">Walls</button>
+      <button class="chip" type="button" data-bt="roof">Roof</button>
+      <button class="chip" type="button" data-bt="plaster">Plaster</button>
+      <button class="chip" type="button" data-bt="conc">Concrete</button>
+      <button class="chip" type="button" data-bt="paving">Paving</button>
+      <button class="chip" type="button" data-bt="ext">Outside paint</button>
+      <button class="chip" type="button" data-bt="pipes">Plumbing</button>
+      <button class="chip" type="button" data-bt="win">Windows</button>
+    </div>
+    <div id="bt-gen"></div>
+  </section>
+
   <!-- QUOTE -->
   <section class="view" id="v-quote" hidden>
     <h2>Quote</h2>
@@ -517,9 +577,16 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
       <h3>Pricing</h3>
       <div class="row">
         <label class="f"><span>Markup on materials (%)</span><input id="q-mark" inputmode="decimal" data-bind="j.markup"></label>
-        <label class="f"><span>Discount (R)</span><input id="q-disc" inputmode="decimal" data-bind="j.discount"></label>
+        <label class="f"><span>Discount (<span class="cs">R</span>)</span><input id="q-disc" inputmode="decimal" data-bind="j.discount"></label>
         <label class="f"><span>Deposit (%)</span><input id="q-dep" inputmode="decimal" data-bind="j.deposit"></label>
+        <label class="f"><span>Contingency (%)</span><input id="q-cont" inputmode="decimal" data-bind="j.contingency"></label>
       </div>
+      <p class="note">Contingency adds a percentage for surprises on building work. Leave it at 0 for small jobs.</p>
+      <h3>Payment stages (optional)</h3>
+      <p class="note">Split the payment into stages, like a building contract. When stages are listed they replace the deposit on the quotation.</p>
+      <div id="stages" style="display:grid;gap:12px"></div>
+      <div class="msg" id="stage-msg" hidden></div>
+      <div class="btns"><button type="button" data-act="stage-add">+ Add stage</button><button type="button" data-act="stage-preset">Use standard building stages</button></div>
       <label class="chk"><input type="checkbox" id="q-usevat" data-bind="j.vat"> Add VAT (<span id="vat-rate-l">15</span>%)</label>
     </div>
     <div class="card">
@@ -534,7 +601,7 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
     </div>
     <div class="banner" id="co-warn" hidden>
       <div>Add your business name, contact and banking details in Settings so they appear on the quotation.</div>
-      <div class="btns"><a href="#settings" style="color:var(--link);font-weight:600">Open Settings</a></div>
+      <div class="btns"><a href="#setup" style="color:var(--link);font-weight:600">Open Settings</a></div>
     </div>
     <article class="paper" id="qdoc"></article>
     <div class="card">
@@ -549,9 +616,44 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
     </div>
   </section>
 
+  <!-- MATERIALS LIST -->
+  <section class="view" id="v-list" hidden>
+    <h2>Materials list</h2>
+    <p class="note">Every material on this job's quote. Tick Bought when you have it, or Not available when the supplier cannot supply it. Materials appear here once they are included in the quote.</p>
+    <div class="card">
+      <h3>Progress</h3>
+      <div class="msg" id="ml-sum"></div>
+      <div class="chips" id="ml-filter" role="group" aria-label="Show">
+        <button class="chip" type="button" data-mf="all">All</button>
+        <button class="chip" type="button" data-mf="tobuy">To buy</button>
+        <button class="chip" type="button" data-mf="bought">Bought</button>
+        <button class="chip" type="button" data-mf="na">Not available</button>
+      </div>
+    </div>
+    <div class="card"><div id="ml-rows"></div></div>
+    <div class="card">
+      <h3>Send a list</h3>
+      <div class="btns">
+        <button class="primary" type="button" data-act="ml-copy-buy">Copy items still to buy</button>
+        <button type="button" data-act="ml-copy-na">Copy items not available</button>
+      </div>
+      <div class="msg" id="ml-msg" hidden></div>
+      <p class="note">Quantities are estimates from your measurements. Check them before you order, and round up to whole packs where needed.</p>
+    </div>
+  </section>
+
   <!-- SETTINGS -->
-  <section class="view" id="v-settings" hidden>
+  <section class="view" id="v-setup" hidden>
     <h2>Settings</h2>
+    <div class="card">
+      <h3>Currency</h3>
+      <div class="row">
+        <label class="f"><span>Currency</span><select id="cur-code"></select></label>
+        <label class="f"><span>Symbol on quotes</span><input id="cur-sym" data-bind="s.cur.sym" data-k="t" autocomplete="off"></label>
+        <label class="f"><span>Number style</span><select id="cur-style" data-bind="s.cur.style" data-k="t"><option value="za">1 234,50</option><option value="us">1,234.50</option></select></label>
+      </div>
+      <p class="note">Changing the currency does not convert your prices. Open each page and enter prices in the new currency. Set your country's VAT rate under Quotes below.</p>
+    </div>
     <div class="card">
       <h3>Your business</h3>
       <div class="row">
@@ -609,6 +711,7 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   <a href="#rooms" data-tab="rooms">Rooms</a>
   <a href="#paint" data-tab="paint">Paint</a>
   <a href="#floor" data-tab="floor">Floor</a>
+  <a href="#build" data-tab="build">Build</a>
   <a href="#tools" data-tab="tools">Tools</a>
   <a href="#quote" data-tab="quote">Quote</a>
 </nav>
@@ -618,22 +721,25 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
 const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
 function num(v){
   if (typeof v === 'number') return isFinite(v) && v > 0 ? Math.min(v, 1e9) : 0;
-  const n = parseFloat(String(v).replace(/[\s ]/g,'').replace(',','.'));
+  let t = String(v).replace(/[\s\u00a0]/g, ''); const lc = t.lastIndexOf(','), ld = t.lastIndexOf('.');
+  if (lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''); else t = t.replace(',', '.');
+  const n = parseFloat(t);
   return isFinite(n) && n > 0 ? Math.min(n, 1e9) : 0;
 }
+let CUR = {code:'ZAR', sym:'R', dec:',', grp:'\u00a0'};
 function nf(n, d){
   if (d === undefined) d = 2;
   if (!isFinite(n)) return '-';
   const neg = n < 0; n = Math.abs(n);
   const parts = n.toFixed(d).split('.');
-  let i = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '), f = parts[1] ? parts[1].replace(/0+$/, '') : '';
-  return (neg && (+parts[0] || +parts[1]) ? '-' : '') + i + (f ? ',' + f : '');
+  let i = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, CUR.grp), f = parts[1] ? parts[1].replace(/0+$/, '') : '';
+  return (neg && (+parts[0] || +parts[1]) ? '-' : '') + i + (f ? CUR.dec + f : '');
 }
 function money(n){
-  if (!isFinite(n)) return 'R 0,00';
+  if (!isFinite(n)) n = 0;
   const neg = n < 0; n = Math.abs(n);
   const parts = n.toFixed(2).split('.');
-  return (neg ? '-' : '') + 'R ' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + parts[1];
+  return (neg ? '-' : '') + CUR.sym + '\u00a0' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, CUR.grp) + CUR.dec + parts[1];
 }
 function roomCalc(r, job){
   const hasX = r.l2 > 0 && r.w2 > 0;
@@ -726,32 +832,214 @@ function compute(j, st){
     skC: r2(skPieces * 2.4 * f.skPrice), lab: r2(fa * f.lab + (f.useSkirt ? sk * f.skLab : 0)),
     rows: fr.map(x => ({name: x.r.name, lr: lastRow(Math.min(x.r.l, x.r.w), f.pw + f.joint)}))};
 
-  const lines = [];
+  out.b = buildCalc(j);
+  const lines = out.b.lines.slice();
   const pt = out.paint.tins, ptxt = [];
   if (pt.n20) ptxt.push(pt.n20 + ' × 20 L'); if (pt.n5) ptxt.push(pt.n5 + ' × 5 L'); if (pt.n1) ptxt.push(pt.n1 + ' × 1 L');
   out.paint.txt = ptxt.join(', ');
   if (p.inQuote && parea > 0){
-    lines.push({d:'Paint', s:nf(litres,1) + ' L (' + out.paint.txt + '), ' + nf(p.coats,1) + ' coats', a:out.paint.mat, k:'mat'});
-    lines.push({d:'Painting labour', s:nf(parea) + ' m²', a:out.paint.lab, k:'lab'});
+    lines.push({g:'Painting (inside)', d:'Paint', s:nf(litres,1) + ' L (' + out.paint.txt + '), ' + nf(p.coats,1) + ' coats', a:out.paint.mat, k:'mat'});
+    lines.push({g:'Painting (inside)', d:'Painting labour', s:nf(parea) + ' m²', a:out.paint.lab, k:'lab'});
   }
   if (f.inQuote && fa > 0){
     const o = out.floor;
-    lines.push({d:f.type === 'tile' ? 'Tiles' : 'Flooring', s:o.boxes + ' boxes, ' + nf(fa) + ' m² plus ' + nf(f.waste,1) + '% waste', a:o.mat, k:'mat'});
-    if (f.useUnder) lines.push({d:'Underlay', s:nf(fa) + ' m²', a:o.under, k:'mat'});
-    if (bags) lines.push({d:'Tile adhesive', s:bags + ' × ' + nf(f.bag,1) + ' kg', a:o.adh, k:'mat'});
-    if (f.useSkirt && sk > 0) lines.push({d:'Skirting', s:o.skPieces + ' × 2,4 m', a:o.skC, k:'mat'});
-    lines.push({d:'Flooring labour', s:nf(fa) + ' m²' + (f.useSkirt ? ' plus skirting' : ''), a:o.lab, k:'lab'});
+    lines.push({g:'Flooring', d:f.type === 'tile' ? 'Tiles' : 'Flooring', s:o.boxes + ' boxes, ' + nf(fa) + ' m² plus ' + nf(f.waste,1) + '% waste', a:o.mat, k:'mat'});
+    if (f.useUnder) lines.push({g:'Flooring', d:'Underlay', s:nf(fa) + ' m²', a:o.under, k:'mat'});
+    if (bags) lines.push({g:'Flooring', d:'Tile adhesive', s:bags + ' × ' + nf(f.bag,1) + ' kg', a:o.adh, k:'mat'});
+    if (f.useSkirt && sk > 0) lines.push({g:'Flooring', d:'Skirting', s:o.skPieces + ' × 2,4 m', a:o.skC, k:'mat'});
+    lines.push({g:'Flooring', d:'Flooring labour', s:nf(fa) + ' m²' + (f.useSkirt ? ' plus skirting' : ''), a:o.lab, k:'lab'});
   }
-  j.lines.forEach(l => { const a = r2(l.qty * l.unit); if (l.desc || a) lines.push({d:l.desc || 'Item', s:nf(l.qty) + ' × ' + money(l.unit), a, k:l.type}); });
+  j.lines.forEach(l => { const a = r2(l.qty * l.unit); if (l.desc || a) lines.push({g:'Extras', d:l.desc || 'Item', s:nf(l.qty) + ' × ' + money(l.unit), a, k:l.type}); });
   const mk = j.markup / 100;
   lines.forEach(l => { l.disp = l.k === 'mat' ? r2(l.a * (1 + mk)) : l.a; });
   const cost = r2(lines.reduce((a,l) => a + l.a, 0));
   const sub = r2(lines.reduce((a,l) => a + l.disp, 0));
-  const disc = Math.min(j.discount, sub), net = r2(sub - disc);
+  const cont = r2(sub * Math.min(j.contingency || 0, 100) / 100);
+  const disc = Math.min(j.discount, r2(sub + cont)), net = r2(sub + cont - disc);
   const vat = j.vat ? r2(net * st.vatRate / 100) : 0, total = r2(net + vat), deposit = r2(total * Math.min(j.deposit, 100) / 100);
-  out.q = {lines, cost, sub, disc, net, vat, total, deposit, balance: r2(total - deposit),
+  const stages = j.stages.map(x => ({desc:x.desc, pct:x.pct, amt:r2(total * x.pct / 100)}));
+  const pctSum = r2(j.stages.reduce((a, x) => a + x.pct, 0));
+  if (stages.length && pctSum === 100) stages[stages.length - 1].amt = r2(total - stages.slice(0, -1).reduce((a, x) => a + x.amt, 0));
+  out.q = {lines, cost, sub, cont, stages, pctSum, est: lines.some(l => l.est), disc, net, vat, total, deposit, balance: r2(total - deposit),
     mat: r2(lines.filter(l => l.k === 'mat').reduce((a,l) => a + l.a, 0)), lab: r2(lines.filter(l => l.k === 'lab').reduce((a,l) => a + l.a, 0)),
     markup: r2(lines.reduce((a,l) => a + l.disp - l.a, 0)), profit: r2(net - cost)};
+  return out;
+}
+/* ---- building takeoff ---- */
+const MORTAR = {cement:7.5, sand:1.1}, CONC = {cement:7, sand:0.5, stone:0.9};
+const bpm2 = (L, H, j) => (L > 0 && H > 0) ? 1e6 / ((L + j) * (H + j)) : 0;
+const cellMortar = (L, W, H, j) => ((L + j) * (H + j) * W - L * W * H) / 1e9;
+function wallMats(area, skin, w){
+  const laid = Math.max(0, area) * skin * bpm2(w.bL, w.bH, w.joint);
+  return {laid, bricks: Math.ceil(laid * (1 + w.bWaste/100) - 1e-9), mortar: laid * cellMortar(w.bL, w.bW, w.bH, w.joint) * (1 + w.mWaste/100)};
+}
+const FIX = {basin:[6,6,3,8], wc:[5,0,4,4], shower:[6,6,3,8], bath:[6,6,3,8], sink:[6,6,3,8], wm:[4,0,3,4], geyser:[3,3,0,10], tap:[8,0,0,3]};
+function buildCalc(j){
+  const b = j.b, m = b.m, mat = b.mat, out = {mods:{}, lines:[]};
+  const open = m.doors * j.doorA + m.wins * j.winA;
+  const mk = (k, g) => { const o = {big:null, rows:[], msg:[], lines:[], g}; out.mods[k] = o; return o; };
+  const add = (o, d, s, a, k) => { a = r2(a); if (a > 0) o.lines.push({d, s, a, k, g:o.g, est:true}); };
+  const row = (o, a, v) => o.rows.push([a, v]);
+  const concAdd = (o, vol, what) => {
+    const v = vol * (1 + mat.cWaste / 100); if (!(v > 0)) return;
+    if (mat.mix === 'site'){
+      const c = Math.ceil(v * CONC.cement - 1e-9);
+      add(o, 'Cement for ' + what, c + ' × 50 kg bags', c * mat.cement, 'mat');
+      add(o, 'Sand for ' + what, nf(v * CONC.sand, 1) + ' m³', v * CONC.sand * mat.sand, 'mat');
+      add(o, 'Stone for ' + what, nf(v * CONC.stone, 1) + ' m³', v * CONC.stone * mat.stone, 'mat');
+    } else add(o, 'Ready-mixed concrete for ' + what, nf(v, 1) + ' m³', v * mat.ready, 'mat');
+  };
+  const mortarAdd = (o, mortar, what) => {
+    const c = Math.ceil(mortar * MORTAR.cement - 1e-9);
+    add(o, 'Cement for ' + what, c + ' × 50 kg bags', c * mat.cement, 'mat');
+    add(o, 'Building sand for ' + what, nf(mortar * MORTAR.sand, 1) + ' m³', mortar * MORTAR.sand * mat.sand, 'mat');
+    return c;
+  };
+  const needWalls = (o) => { if (!(m.ext > 0 && m.h > 0)) o.msg.push('Enter the outside wall length and wall height under Building measurements.'); };
+
+  // walls
+  const w = b.walls, sk = w.skin === 'double' ? 2 : 1;
+  const extNet = Math.max(0, m.ext * m.h - open), intA = m.int * m.h;
+  const We = wallMats(extNet, sk, w), Wi = wallMats(intA, 1, w);
+  const OW = mk('walls', 'Brickwork');
+  needWalls(OW);
+  const bricks = We.bricks + Wi.bricks, mortar = We.mortar + Wi.mortar;
+  const courses = m.h * 1000 / (w.bH + w.joint || 1), bfRows = Math.floor(courses / 4);
+  const bf = w.bfOn ? (m.ext * sk + m.int) * bfRows * 1.05 : 0;
+  OW.big = [nf(bricks, 0), 'bricks'];
+  row(OW, 'Outside wall area, less openings', nf(extNet) + ' m²'); row(OW, 'Inside wall area', nf(intA) + ' m²');
+  row(OW, 'Mortar', nf(mortar, 2) + ' m³'); row(OW, 'Cement (50 kg bags)', Math.ceil(mortar * MORTAR.cement - 1e-9));
+  row(OW, 'Building sand', nf(mortar * MORTAR.sand, 1) + ' m³'); if (w.bfOn) row(OW, 'Brickforce', nf(bf, 0) + ' m');
+  add(OW, 'Bricks', nf(bricks, 0) + ' × ' + money(w.bPrice), bricks * w.bPrice, 'mat');
+  mortarAdd(OW, mortar, 'brickwork');
+  add(OW, 'Brickforce', nf(bf, 0) + ' m × ' + money(w.bfPrice), bf * w.bfPrice, 'mat');
+  add(OW, 'Lintels', nf(w.lintels, 0) + ' × ' + money(w.lintelPrice), w.lintels * w.lintelPrice, 'mat');
+  add(OW, 'Bricklaying labour', nf(bricks / 1000, 1) + ' thousand bricks', bricks / 1000 * w.lab, 'lab');
+
+  // foundations and slab
+  const f = b.found, OF = mk('found', 'Foundations and slab');
+  needWalls(OF); if (!(m.floor > 0)) OF.msg.push('Enter the floor area under Building measurements.');
+  const fLen = m.ext + m.int, footVol = fLen * f.fw * f.fd, slabVol = m.floor * f.slabT;
+  const trench = fLen * f.fw * (f.fd + f.fh), hc = m.floor * f.hcT * 1.25, dpm = m.floor * 1.15;
+  const mesh = f.meshOn ? Math.ceil(m.floor * 1.1 / 14.4 - 1e-9) : 0;
+  const Fe = wallMats(m.ext * f.fh, 2, w), Fi = wallMats(m.int * f.fh, 1, w);
+  OF.big = [nf(footVol + slabVol, 1), 'm³ of concrete'];
+  row(OF, 'Footings concrete', nf(footVol, 1) + ' m³'); row(OF, 'Slab concrete', nf(slabVol, 1) + ' m³');
+  row(OF, 'Trench to dig', nf(trench, 1) + ' m³'); row(OF, 'Hardcore, loose', nf(hc, 1) + ' m³');
+  row(OF, 'Damp-proof plastic', nf(dpm, 0) + ' m²'); if (f.meshOn) row(OF, 'Mesh sheets', mesh);
+  row(OF, 'Foundation bricks', nf(Fe.bricks + Fi.bricks, 0));
+  concAdd(OF, footVol + slabVol, 'footings and slab');
+  add(OF, 'Hardcore', nf(hc, 1) + ' m³ × ' + money(f.hcPrice), hc * f.hcPrice, 'mat');
+  add(OF, 'Damp-proof plastic', nf(dpm, 0) + ' m²', dpm * f.dpmPrice, 'mat');
+  add(OF, 'Slab mesh', mesh + ' sheets × ' + money(f.meshPrice), mesh * f.meshPrice, 'mat');
+  add(OF, 'Foundation bricks', nf(Fe.bricks + Fi.bricks, 0) + ' × ' + money(w.bPrice), (Fe.bricks + Fi.bricks) * w.bPrice, 'mat');
+  mortarAdd(OF, Fe.mortar + Fi.mortar, 'foundation walls');
+  add(OF, 'Foundations and slab labour', nf(m.floor) + ' m² of slab', m.floor * f.lab, 'lab');
+
+  // roof and ceiling
+  const rf = b.roof, OR = mk('roof', 'Roof and ceiling');
+  if (!(m.foot > 0)) OR.msg.push('Enter the building footprint under Building measurements.');
+  const pr = Math.min(rf.pitch, 70) * Math.PI / 180;
+  const roofArea = m.foot > 0 ? (m.foot + m.ext * rf.over) / Math.cos(pr) : 0;
+  const trusses = rf.len > 0 && rf.spacing > 0 ? Math.ceil(rf.len / rf.spacing - 1e-9) + 1 : 0;
+  const isTile = rf.cover === 'tile', spc = isTile ? 0.345 : 1.0;
+  const battens = roofArea / spc * 1.05;
+  const tiles = isTile ? Math.ceil(roofArea * rf.tilesPer * 1.05 - 1e-9) : 0;
+  const ceilA = rf.ceilOn ? m.floor : 0, boards = Math.ceil(ceilA * 1.08 / 2.88 - 1e-9);
+  const brander = ceilA / 0.4, cornice = rf.ceilOn ? m.ext + 2 * m.int : 0;
+  OR.big = [nf(roofArea, 0), 'm² of roof'];
+  if (!(rf.len > 0)) OR.msg.push('Enter the roof length to count the trusses.');
+  row(OR, 'Roof area, sloped', nf(roofArea) + ' m²'); row(OR, 'Trusses', trusses || '-');
+  row(OR, isTile ? 'Tiles' : 'Roof sheeting', isTile ? nf(tiles, 0) : nf(roofArea * 1.1, 0) + ' m²');
+  row(OR, isTile ? 'Battens' : 'Purlins', nf(battens, 0) + ' m');
+  if (rf.ceilOn){ row(OR, 'Ceiling boards', boards); row(OR, 'Brandering', nf(brander, 0) + ' m'); row(OR, 'Cornice', nf(cornice, 0) + ' m'); }
+  if (isTile) add(OR, 'Roof tiles', nf(tiles, 0) + ' × ' + money(rf.tilePrice), tiles * rf.tilePrice, 'mat');
+  else add(OR, 'Roof sheeting', nf(roofArea * 1.1, 0) + ' m² × ' + money(rf.sheetPrice), roofArea * 1.1 * rf.sheetPrice, 'mat');
+  add(OR, 'Roof trusses', trusses + ' × ' + money(rf.trussPrice), trusses * rf.trussPrice, 'mat');
+  add(OR, isTile ? 'Roof battens' : 'Roof purlins', nf(battens, 0) + ' m × ' + money(rf.bPrice), battens * rf.bPrice, 'mat');
+  add(OR, 'Roofing labour', nf(roofArea) + ' m²', roofArea * rf.lab, 'lab');
+  add(OR, 'Ceiling boards', boards + ' sheets × ' + money(rf.boardPrice), boards * rf.boardPrice, 'mat');
+  add(OR, 'Brandering', nf(brander, 0) + ' m × ' + money(rf.brandPrice), brander * rf.brandPrice, 'mat');
+  add(OR, 'Cornice', nf(cornice, 0) + ' m × ' + money(rf.cornPrice), cornice * rf.cornPrice, 'mat');
+  if (rf.insOn) add(OR, 'Ceiling insulation', nf(ceilA) + ' m²', ceilA * rf.insPrice, 'mat');
+  add(OR, 'Ceiling labour', nf(ceilA) + ' m²', ceilA * rf.ceilLab, 'lab');
+
+  // plaster
+  const pz = b.plaster, OP = mk('plaster', 'Plastering');
+  needWalls(OP);
+  const outA = pz.outOn ? extNet : 0, inA = pz.inOn ? Math.max(0, m.ext * m.h + 2 * m.int * m.h - open) : 0;
+  const pArea = outA + inA, pVol = pArea * pz.thk / 1000 * (1 + pz.waste / 100);
+  OP.big = [nf(pArea, 0), 'm² to plaster'];
+  row(OP, 'Outside', nf(outA) + ' m²'); row(OP, 'Inside', nf(inA) + ' m²'); row(OP, 'Plaster volume', nf(pVol, 2) + ' m³');
+  row(OP, 'Cement (50 kg bags)', Math.ceil(pVol * MORTAR.cement - 1e-9)); row(OP, 'Plaster sand', nf(pVol * MORTAR.sand, 1) + ' m³');
+  mortarAdd(OP, pVol, 'plaster');
+  add(OP, 'Plastering labour', nf(pArea) + ' m²', pArea * pz.lab, 'lab');
+
+  // extra concrete
+  const cc = b.conc, OC = mk('conc', 'Concrete work');
+  let cvol = 0;
+  cc.items.forEach(it => { it.vol = it.a * it.b * it.c * it.qty; cvol += it.vol; });
+  OC.big = [nf(cvol, 1), 'm³ of concrete'];
+  if (!cc.items.length) OC.msg.push('Add the pours you need, such as a driveway, steps or columns.');
+  cc.items.forEach(it => row(OC, it.desc || 'Item', nf(it.vol, 2) + ' m³'));
+  concAdd(OC, cvol, 'concrete work');
+  add(OC, 'Concrete labour', nf(cvol, 1) + ' m³', cvol * cc.lab, 'lab');
+
+  // paving
+  const pv = b.paving, OV = mk('paving', 'Paving');
+  if (!(pv.area > 0)) OV.msg.push('Enter the paved area.');
+  const perM2 = bpm2(pv.pL, pv.pW, pv.joint), paversN = Math.ceil(pv.area * perM2 * (1 + pv.waste / 100) - 1e-9);
+  const sub = pv.area * pv.sbT / 1000 * 1.3, bed = pv.area * pv.sandT / 1000, jsand = pv.area * 1.5 / 1600;
+  OV.big = [nf(paversN, 0), 'pavers'];
+  row(OV, 'Pavers per m²', nf(perM2, 1)); row(OV, 'Sub-base, compacted', nf(sub, 1) + ' m³');
+  row(OV, 'Bedding and joint sand', nf(bed + jsand, 1) + ' m³'); if (pv.edge > 0) row(OV, 'Edge restraint', nf(pv.edge, 0) + ' m');
+  add(OV, 'Pavers', nf(paversN, 0) + ' × ' + money(pv.pPrice), paversN * pv.pPrice, 'mat');
+  add(OV, 'Sub-base gravel', nf(sub, 1) + ' m³ × ' + money(pv.sbPrice), sub * pv.sbPrice, 'mat');
+  add(OV, 'Bedding and joint sand', nf(bed + jsand, 1) + ' m³', (bed + jsand) * mat.sand, 'mat');
+  add(OV, 'Edge restraint', nf(pv.edge, 0) + ' m × ' + money(pv.edgePrice), pv.edge * pv.edgePrice, 'mat');
+  add(OV, 'Paving labour', nf(pv.area) + ' m²', pv.area * pv.lab, 'lab');
+
+  // exterior paint
+  const x = b.ext, OX = mk('ext', 'Exterior painting');
+  const xArea = (x.walls ? extNet : 0) + (x.roof ? roofArea : 0) + x.area + x.fascia * 0.2;
+  if (!(xArea > 0)) OX.msg.push('Nothing to paint yet. Enter the outside wall measurements or an extra area.');
+  const xl = x.cover > 0 ? xArea * x.coats / x.cover * (1 + x.waste / 100) : 0, xp = x.primer && x.pCover > 0 ? xArea / x.pCover * (1 + x.waste / 100) : 0;
+  const tx = tinsFor(xl), tp = tinsFor(xp);
+  const tinTxt = t => [t.n20 && t.n20 + ' × 20 L', t.n5 && t.n5 + ' × 5 L', t.n1 && t.n1 + ' × 1 L'].filter(Boolean).join(', ');
+  OX.big = [nf(xl, 1), 'litres of paint'];
+  row(OX, 'Area to paint', nf(xArea) + ' m²'); row(OX, 'Paint to buy', tx.vol ? tinTxt(tx) : '-');
+  if (x.primer) row(OX, 'Primer to buy', tp.vol ? tinTxt(tp) : '-');
+  add(OX, 'Exterior paint', nf(xl, 1) + ' L (' + tinTxt(tx) + '), ' + nf(x.coats, 1) + ' coats', tx.vol * x.price, 'mat');
+  add(OX, 'Primer', nf(xp, 1) + ' L (' + tinTxt(tp) + ')', tp.vol * x.pPrice, 'mat');
+  add(OX, 'Exterior painting labour', nf(xArea) + ' m²', xArea * x.lab, 'lab');
+
+  // plumbing
+  const pp = b.pipes, OL = mk('pipes', 'Plumbing');
+  let cold = pp.main, hot = 0, waste = pp.sewer, fit = 0, pts = 0;
+  Object.keys(FIX).forEach(k => { const n = pp[k], a = FIX[k]; cold += n * a[0]; hot += n * a[1]; waste += n * a[2]; fit += n * a[3]; pts += n; });
+  const g = 1 + pp.waste / 100;
+  OL.big = [nf(pts, 0), 'plumbing points'];
+  if (!(pts > 0 || pp.main > 0 || pp.sewer > 0)) OL.msg.push('Enter how many basins, toilets, showers and so on the house has.');
+  row(OL, 'Cold water pipe', nf(cold * g, 0) + ' m'); row(OL, 'Hot water pipe', nf(hot * g, 0) + ' m');
+  row(OL, 'Waste and sewer pipe', nf(waste * g, 0) + ' m'); row(OL, 'Fittings, approx.', nf(fit, 0));
+  add(OL, 'Cold water pipe', nf(cold * g, 0) + ' m × ' + money(pp.coldPrice), cold * g * pp.coldPrice, 'mat');
+  add(OL, 'Hot water pipe', nf(hot * g, 0) + ' m × ' + money(pp.hotPrice), hot * g * pp.hotPrice, 'mat');
+  add(OL, 'Waste and sewer pipe', nf(waste * g, 0) + ' m × ' + money(pp.wastePrice), waste * g * pp.wastePrice, 'mat');
+  add(OL, 'Pipe fittings', nf(fit, 0) + ' × ' + money(pp.fitPrice), fit * pp.fitPrice, 'mat');
+  add(OL, 'Plumbing labour', nf(pts, 0) + ' points × ' + money(pp.lab), pts * pp.lab, 'lab');
+
+  // window maintenance
+  const wn = b.win, OM = mk('win', 'Window maintenance');
+  let wcount = 0;
+  wn.tasks.forEach(t => { if (t.on && t.qty > 0){ wcount++; add(OM, t.desc, nf(t.qty) + ' × ' + money(t.price), t.qty * t.price, t.k); } });
+  OM.big = [wcount, 'tasks ticked'];
+  if (!wcount) OM.msg.push('Tick the jobs you will do and enter how many.');
+  wn.tasks.forEach(t => { if (t.on && t.qty > 0) row(OM, t.desc, money(t.qty * t.price)); });
+
+  out.roofArea = roofArea; out.extNet = extNet; out.open = open;
+  ['found','walls','roof','plaster','conc','paving','ext','pipes','win'].forEach(k => {
+    if (b[k].inQuote) out.mods[k].lines.forEach(l => out.lines.push(l));
+  });
   return out;
 }
 /*CALC-END*/
@@ -766,7 +1054,11 @@ function longDate(iso, add){
   const d = new Date(+m[1], +m[2]-1, +m[3] + (add || 0));
   return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
 }
-const defSettings = () => ({v:2, vatRate:15, vatReg:true,
+const CURRENCIES = [['ZAR','South African rand','R'],['BWP','Botswana pula','P'],['NAD','Namibian dollar','N$'],['LSL','Lesotho loti','M'],['SZL','Eswatini lilangeni','E'],
+  ['MZN','Mozambican metical','MT'],['ZMW','Zambian kwacha','K'],['MWK','Malawian kwacha','MK'],['AOA','Angolan kwanza','Kz'],['TZS','Tanzanian shilling','TSh'],
+  ['CDF','Congolese franc','FC'],['MUR','Mauritian rupee','Rs'],['SCR','Seychelles rupee','SR'],['MGA','Malagasy ariary','Ar'],['KMF','Comorian franc','CF'],
+  ['ZWG','Zimbabwe Gold','ZiG'],['USD','US dollar','$'],['OTH','Other currency','']];
+const defSettings = () => ({v:2, vatRate:15, vatReg:true, cur:{code:'ZAR', sym:'R', style:'za'},
   co:{name:'', phone:'', email:'', addr:'', vatNo:'', bank:'', logo:''},
   q:{prefix:'Q', next:1, valid:14, markup:15, deposit:50,
     terms:'Prices include the materials and labour listed. Extra work outside this quote is priced separately. A deposit is payable before work starts and the balance on completion.'},
@@ -787,10 +1079,11 @@ function defJob(st, base){
     doorA:1.6, winA:1.44, rooms:[], nextRoom:1,
     paint:{walls:true, ceil:true, coats:2, cover:10, waste:10, price:70, lab:45, inQuote:true, off:[]},
     floor:Object.assign({type:'plank', useUnder:true, useAdh:false, useSkirt:true, under:30, kg:4.5, bag:20, bagPrice:140, skPrice:48, skLab:35, inQuote:true, off:[], saved:{}}, PLANK),
-    t:defTools(), lines:[], nextLine:1, markup:st.q.markup, discount:0, deposit:st.q.deposit, vat:!!st.vatReg};
+    t:defTools(), lines:[], nextLine:1, markup:st.q.markup, discount:0, deposit:st.q.deposit, contingency:0, stages:[], nextStage:1, buy:{}, b:defB(), vat:!!st.vatReg};
   if (base){
     j.doorA = base.doorA; j.winA = base.winA;
     j.paint = Object.assign({}, base.paint, {off:[]});
+    if (base.b){ j.b = JSON.parse(JSON.stringify(base.b)); j.b.m = defB().m; j.b.conc.items = []; j.b.win.tasks.forEach(t => { t.on = false; t.qty = 0; }); Object.keys(BSPEC).forEach(k => { j.b[k].inQuote = false; }); }
     j.floor = Object.assign({}, base.floor, {off:[], saved:Object.assign({}, base.floor.saved)});
   }
   j.quoteNo = st.q.prefix + String(st.q.next).padStart(4, '0'); st.q.next = Math.floor(st.q.next) + 1;
@@ -805,6 +1098,9 @@ function exampleJob(st){
   j.nextRoom = 3;
   j.lines = [{id:1, desc:'Example: replace basin taps', qty:1, unit:850, type:'mat'}, {id:2, desc:'Example: plumber labour (hours)', qty:2, unit:350, type:'lab'}];
   j.nextLine = 3; j.example = true;
+  j.b.m = {ext:40, int:30, h:2.6, floor:96, foot:100, doors:2, wins:8};
+  j.b.roof.len = 12; j.b.paving.area = 40; j.b.pipes.basin = 2; j.b.pipes.wc = 2; j.b.pipes.shower = 1; j.b.pipes.bath = 1; j.b.pipes.sink = 1; j.b.pipes.wm = 1; j.b.pipes.geyser = 1; j.b.pipes.tap = 2;
+  j.b.conc.items = [{id:1, desc:'Driveway', a:10, b:3, c:0.1, qty:1}]; j.b.conc.next = 2;
   return j;
 }
 function fromV1(o, st){
@@ -837,7 +1133,7 @@ function loadDB(){
   let raw = null;
   try { raw = localStorage.getItem(KEY2); } catch(e){ storeOK = false; }
   if (raw){
-    try { const o = JSON.parse(raw); if (sane(o)){ o.settings = Object.assign(defSettings(), o.settings); o.settings.co = Object.assign(defSettings().co, o.settings.co); o.settings.q = Object.assign(defSettings().q, o.settings.q); o.jobs.forEach(j => fixJob(j, o.settings)); if (!o.jobs.length) o.jobs.push(defJob(o.settings)); return o; } } catch(e){}
+    try { const o = JSON.parse(raw); if (sane(o)){ o.settings = Object.assign(defSettings(), o.settings); o.settings.cur = Object.assign(defSettings().cur, o.settings.cur); o.settings.co = Object.assign(defSettings().co, o.settings.co); o.settings.q = Object.assign(defSettings().q, o.settings.q); o.jobs.forEach(j => fixJob(j, o.settings)); if (!o.jobs.length) o.jobs.push(defJob(o.settings)); return o; } } catch(e){}
   }
   const st = defSettings(), db = {v:2, settings:st, jobs:[], cur:''};
   try { const old = localStorage.getItem(KEY1); if (old){ const o = JSON.parse(old); if (o && o.rooms){ const j = fromV1(o, st); db.jobs.push(j); } } } catch(e){}
@@ -874,6 +1170,7 @@ function initBinds(){
     const v = getp(ctx(), el.dataset.bind);
     if (el.type === 'checkbox') el.checked = !!v; else el.value = val(v);
   });
+  const cc = document.getElementById('cur-code'); if (cc && DB) cc.value = DB.settings.cur.code;
 }
 const sel = k => J.rooms.filter(r => J[k].off.indexOf(r.id) < 0);
 function say(id, text, bad){ const m = document.getElementById(id); m.hidden = false; m.className = 'msg' + (bad ? ' warn' : ' ok'); m.textContent = text; }
@@ -916,7 +1213,7 @@ function renderLines(){
   $('#lines').innerHTML = J.lines.length ? J.lines.map(l => `<div class="line" data-lid="${l.id}">
     <label class="f full"><span>Description</span><input data-lf="desc" data-t="1" value="${esc(l.desc)}" autocomplete="off"></label>
     <label class="f"><span>Quantity</span><input inputmode="decimal" data-lf="qty" value="${val(l.qty)}"></label>
-    <label class="f"><span>Price each (R)</span><input inputmode="decimal" data-lf="unit" value="${val(l.unit)}"></label>
+    <label class="f"><span>Price each (<span class="cs">R</span>)</span><input inputmode="decimal" data-lf="unit" value="${val(l.unit)}"></label>
     <label class="f"><span>Counts as</span><select data-lf="type" data-t="1"><option value="mat"${l.type==='mat'?' selected':''}>Material</option><option value="lab"${l.type==='lab'?' selected':''}>Labour</option></select></label>
     <div style="display:flex;align-items:end"><button class="ghost" type="button" data-act="del-line">Remove</button></div>
   </div>`).join('') : '<p class="note">No extra items.</p>';
@@ -925,7 +1222,7 @@ function renderItems(){
   const it = DB.settings.items;
   $('#items').innerHTML = it.length ? it.map(l => `<div class="line" data-iid="${l.id}">
     <label class="f full"><span>Item</span><input data-if="desc" data-t="1" value="${esc(l.desc)}" autocomplete="off"></label>
-    <label class="f"><span>Price each (R)</span><input inputmode="decimal" data-if="unit" value="${val(l.unit)}"></label>
+    <label class="f"><span>Price each (<span class="cs">R</span>)</span><input inputmode="decimal" data-if="unit" value="${val(l.unit)}"></label>
     <label class="f"><span>Counts as</span><select data-if="type" data-t="1"><option value="mat"${l.type==='mat'?' selected':''}>Material</option><option value="lab"${l.type==='lab'?' selected':''}>Labour</option></select></label>
     <div class="full"><button class="ghost" type="button" data-act="del-item">Remove</button></div>
   </div>`).join('') : '<p class="note">Nothing saved yet.</p>';
@@ -952,9 +1249,16 @@ function renderJobs(){
   </div>`).join('') : '<p class="note">No jobs match.</p>';
 }
 
+/* ---------- currency ---------- */
+function applyCur(){
+  const c = DB.settings.cur, st = c.style === 'us';
+  CUR = {code:c.code === 'OTH' ? '' : c.code, sym:(c.sym || '').trim() || c.code || 'R', dec:st ? '.' : ',', grp:st ? ',' : '\u00a0'};
+  $$('.cs').forEach(e => { if (e.textContent !== CUR.sym) e.textContent = CUR.sym; });
+}
 /* ---------- refresh ---------- */
 let R = null, curTool = 'stairs';
 function refresh(){
+  applyCur();
   R = compute(J, DB.settings);
   put('hd-job', J.name || 'New job');
   $$('.room').forEach(card => {
@@ -991,7 +1295,9 @@ function refresh(){
   }).join('');
 
   toolsRefresh();
+  buildRefresh();
   quoteRefresh();
+  renderMatList();
   save();
 }
 function toolsRefresh(){
@@ -1043,10 +1349,19 @@ function quoteRefresh(){
   put('y-mat', money(q.mat)); put('y-lab', money(q.lab)); put('y-mk', money(q.markup)); put('y-pr', money(q.profit));
   put('y-pc', q.net > 0 ? nf(q.profit / q.net * 100, 1) + ' %' : '-');
   $('#co-warn').hidden = !!(co.name && co.phone);
-  const lines = q.lines.map(l => `<tr><td>${esc(l.d)}<small>${esc(l.s)}</small></td><td>${money(l.disp)}</td></tr>`).join('') ||
-    '<tr><td colspan="2" class="muted">Nothing to quote yet. Add rooms and include painting or flooring, or add your own items.</td></tr>';
+  const grouped = new Set(q.lines.map(l => l.g)).size > 1;
+  let rows = '', cur = null, gsum = 0;
+  const closeG = () => { if (grouped && cur !== null) rows += `<tr class="gsub"><td>Subtotal, ${esc(cur)}</td><td>${money(r2(gsum))}</td></tr>`; gsum = 0; };
+  q.lines.forEach(l => {
+    if (grouped && l.g !== cur){ closeG(); cur = l.g; rows += `<tr class="ghead"><td colspan="2">${esc(cur)}</td></tr>`; }
+    gsum += l.disp; rows += `<tr><td>${esc(l.d)}<small>${esc(l.s)}</small></td><td>${money(l.disp)}</td></tr>`;
+  });
+  closeG();
+  rows = rows || '<tr><td colspan="2" class="muted">Nothing to quote yet. Add rooms and include painting or flooring, open Build for a house, or add your own items.</td></tr>';
   const addr = s => esc(s).replace(/\n/g, '<br>');
-  const cust = J.cust;
+  const cust = J.cust, hasSt = q.stages.length > 0;
+  const sm = $('#stage-msg');
+  if (hasSt && q.pctSum !== 100){ sm.hidden = false; sm.className = 'msg warn'; sm.textContent = 'The stages add up to ' + nf(q.pctSum, 1) + '%. They should add up to 100%.'; } else sm.hidden = true;
   $('#qdoc').innerHTML = `
     <div class="hd">
       <div class="co">${co.logo ? `<img class="lg" alt="" src="${esc(co.logo)}">` : ''}<b>${esc(co.name || 'Your business name')}</b>
@@ -1059,30 +1374,199 @@ function quoteRefresh(){
       <div class="sec"><span class="lab">Prepared for</span><span>${esc(cust.name || 'Customer')}</span>${cust.phone ? `<span class="muted">${esc(cust.phone)}</span>` : ''}${cust.email ? `<span class="muted">${esc(cust.email)}</span>` : ''}</div>
       <div class="sec"><span class="lab">Job</span><span>${esc(J.name || 'Job')}</span>${cust.addr ? `<span class="muted">${addr(cust.addr)}</span>` : ''}</div>
     </div>
-    <div class="tbl"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>${lines}</tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Item</th><th>Amount${CUR.code ? ' (' + esc(CUR.code) + ')' : ''}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="tot">
       <div><span>Subtotal</span><span>${money(q.sub)}</span></div>
+      ${q.cont > 0 ? `<div><span>Contingency ${nf(J.contingency, 1)}%</span><span>${money(q.cont)}</span></div>` : ''}
       ${q.disc > 0 ? `<div><span>Discount</span><span>-${money(q.disc)}</span></div>` : ''}
       ${J.vat ? `<div><span>VAT ${nf(st.vatRate, 1)}%</span><span>${money(q.vat)}</span></div>` : ''}
       <div class="grand"><span>Total</span><span>${money(q.total)}</span></div>
-      ${J.deposit > 0 ? `<div><span>Deposit ${nf(Math.min(J.deposit,100), 1)}%</span><span>${money(q.deposit)}</span></div><div><span>Balance on completion</span><span>${money(q.balance)}</span></div>` : ''}
+      ${!hasSt && J.deposit > 0 ? `<div><span>Deposit ${nf(Math.min(J.deposit,100), 1)}%</span><span>${money(q.deposit)}</span></div><div><span>Balance on completion</span><span>${money(q.balance)}</span></div>` : ''}
     </div>
+    ${hasSt ? `<div class="sec"><span class="lab">Payment schedule</span><div class="tbl"><table><tbody>${q.stages.map(x => `<tr><td>${esc(x.desc || 'Payment')} <small>${nf(x.pct, 1)}%</small></td><td>${money(x.amt)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     ${co.bank ? `<div class="sec"><span class="lab">Payment details</span><p class="pre">${esc(co.bank)}</p></div>` : ''}
+    ${q.est ? `<div class="sec"><span class="lab">Note on quantities</span><p class="pre muted">Quantities for building work are estimates taken from the plan and measurements supplied. They are not a certified bill of quantities, and amounts may change once the work is measured on site.</p></div>` : ''}
     ${st.q.terms ? `<div class="sec"><span class="lab">Terms</span><p class="pre muted">${esc(st.q.terms)}</p></div>` : ''}`;
   const L = [];
   L.push('QUOTATION ' + J.quoteNo);
   if (co.name) L.push(co.name + (co.phone ? ', ' + co.phone : ''));
   L.push('Job: ' + (J.name || 'Job'));
   if (cust.name) L.push('For: ' + cust.name);
-  L.push('Date: ' + longDate(J.date) + ' (valid until ' + longDate(J.date, Math.floor(st.q.valid)) + ')', '');
-  q.lines.forEach(l => L.push(l.d + ' (' + l.s + '): ' + money(l.disp)));
+  L.push('Date: ' + longDate(J.date) + ' (valid until ' + longDate(J.date, Math.floor(st.q.valid)) + ')');
+  if (CUR.code) L.push('All amounts in ' + CUR.code);
+  L.push('');
+  let lg = null, ls = 0;
+  const endG = () => { if (grouped && lg !== null) L.push('  Subtotal: ' + money(r2(ls)), ''); ls = 0; };
+  q.lines.forEach(l => { if (grouped && l.g !== lg){ endG(); lg = l.g; L.push('== ' + lg.toUpperCase() + ' =='); } ls += l.disp; L.push(l.d + ' (' + l.s + '): ' + money(l.disp)); });
+  endG();
   L.push('', 'Subtotal: ' + money(q.sub));
+  if (q.cont > 0) L.push('Contingency ' + nf(J.contingency, 1) + '%: ' + money(q.cont));
   if (q.disc > 0) L.push('Discount: -' + money(q.disc));
   if (J.vat) L.push('VAT ' + nf(st.vatRate, 1) + '%: ' + money(q.vat));
   L.push('TOTAL: ' + money(q.total));
-  if (J.deposit > 0) L.push('Deposit ' + nf(Math.min(J.deposit,100), 1) + '%: ' + money(q.deposit), 'Balance on completion: ' + money(q.balance));
+  if (hasSt){ L.push('', 'Payment schedule:'); q.stages.forEach(x => L.push(' ' + (x.desc || 'Payment') + ' (' + nf(x.pct, 1) + '%): ' + money(x.amt))); }
+  else if (J.deposit > 0) L.push('Deposit ' + nf(Math.min(J.deposit,100), 1) + '%: ' + money(q.deposit), 'Balance on completion: ' + money(q.balance));
   if (co.bank) L.push('', 'Payment details:', co.bank);
+  if (q.est) L.push('', 'Building quantities are estimates from the plan and measurements supplied, not a certified bill of quantities.');
   $('#q-text').value = L.join('\n');
+}
+
+/* ---------- building spec ---------- */
+const BSPEC = {
+  found:{title:'Foundations and slab', note:'Strip footings under every wall and a concrete floor slab on compacted hardcore. Brick settings come from the Walls page. Concrete and sand prices are in the Common prices card above.', f:[
+    {k:'fw', l:'Footing width (m)', d:0.6}, {k:'fd', l:'Footing depth (m)', d:0.3}, {k:'fh', l:'Foundation wall height (m)', d:0.45},
+    {k:'slabT', l:'Slab thickness (m)', d:0.1}, {k:'hcT', l:'Hardcore depth (m)', d:0.15}, {k:'hcPrice', l:'Hardcore (<span class="cs">R</span> per m³)', d:380},
+    {k:'dpmPrice', l:'Damp-proof plastic (<span class="cs">R</span> per m²)', d:14}, {k:'meshOn', l:'Reinforcing mesh in the slab', t:'chk', d:true},
+    {k:'meshPrice', l:'Mesh sheet 2,4 × 6 m (<span class="cs">R</span> each)', d:650}, {k:'lab', l:'Labour (<span class="cs">R</span> per m² of slab)', d:220}]},
+  walls:{title:'Walls and bricks', note:'Mortar is 1 part cement to 4 parts sand. Outside walls can be single or double skin. Inside walls are single skin.', f:[
+    {k:'skin', l:'Outside walls', t:'sel', o:[['double','Double skin, 220 mm'],['single','Single skin, 110 mm']], d:'double'},
+    {k:'bL', l:'Brick length (mm)', d:222}, {k:'bW', l:'Brick width (mm)', d:106}, {k:'bH', l:'Brick height (mm)', d:73}, {k:'joint', l:'Mortar joint (mm)', d:10},
+    {k:'bPrice', l:'Brick price (<span class="cs">R</span> each)', d:2.8}, {k:'bWaste', l:'Brick waste (%)', d:5}, {k:'mWaste', l:'Mortar waste (%)', d:25},
+    {k:'bfOn', l:'Brickforce every 4th course', t:'chk', d:true}, {k:'bfPrice', l:'Brickforce (<span class="cs">R</span> per m)', d:12},
+    {k:'lintels', l:'Lintels needed (number)', d:0}, {k:'lintelPrice', l:'Lintel price (<span class="cs">R</span> each)', d:220}, {k:'lab', l:'Labour (<span class="cs">R</span> per 1 000 bricks)', d:1200}]},
+  roof:{title:'Roof and ceiling', note:'Roof area is worked out from the footprint, overhang and pitch. Trusses are counted from the roof length and spacing. Truss prices depend on the span, so enter the supplier price.', f:[
+    {k:'span', l:'Roof span (m)', d:6}, {k:'len', l:'Roof length (m)', d:0}, {k:'pitch', l:'Pitch (degrees)', d:25}, {k:'over', l:'Overhang (m)', d:0.45},
+    {k:'cover', l:'Roof covering', t:'sel', o:[['ibr','Metal sheets (IBR)'],['tile','Concrete tiles']], d:'ibr'},
+    {k:'sheetPrice', l:'Sheeting (<span class="cs">R</span> per m²)', d:190}, {k:'tilesPer', l:'Tiles per m²', d:10}, {k:'tilePrice', l:'Tile price (<span class="cs">R</span> each)', d:18},
+    {k:'spacing', l:'Truss spacing (m)', d:1}, {k:'trussPrice', l:'Truss price (<span class="cs">R</span> each)', d:1800}, {k:'bPrice', l:'Battens or purlins (<span class="cs">R</span> per m)', d:22},
+    {k:'lab', l:'Roofing labour (<span class="cs">R</span> per m²)', d:90}, {k:'ceilOn', l:'Include a ceiling', t:'chk', d:true},
+    {k:'boardPrice', l:'Ceiling board 1,2 × 2,4 m (<span class="cs">R</span> each)', d:160}, {k:'brandPrice', l:'Brandering (<span class="cs">R</span> per m)', d:15}, {k:'cornPrice', l:'Cornice (<span class="cs">R</span> per m)', d:28},
+    {k:'insOn', l:'Ceiling insulation', t:'chk', d:false}, {k:'insPrice', l:'Insulation (<span class="cs">R</span> per m²)', d:55}, {k:'ceilLab', l:'Ceiling labour (<span class="cs">R</span> per m²)', d:70}]},
+  plaster:{title:'Plastering', note:'Plaster mix is 1 part cement to 4 parts sand. The waste figure covers uneven walls and spillage. Cement and sand prices are in the Common prices card above.', f:[
+    {k:'outOn', l:'Plaster outside walls', t:'chk', d:true}, {k:'inOn', l:'Plaster inside walls', t:'chk', d:true},
+    {k:'thk', l:'Thickness (mm)', d:15}, {k:'waste', l:'Extra for waste (%)', d:30}, {k:'lab', l:'Plastering labour (<span class="cs">R</span> per m²)', d:85}]},
+  conc:{title:'Concrete work', note:'Driveways, paths, steps, columns, beams, anything poured. Volume is length × width × depth × number of pours. The mix and prices are in the Common prices card above.', list:'conc', f:[
+    {k:'lab', l:'Labour (<span class="cs">R</span> per m³)', d:450}]},
+  paving:{title:'Paving', note:'Pavers laid on compacted sub-base and bedding sand. Sub-base is increased by 30% for compaction.', f:[
+    {k:'area', l:'Paved area (m²)', d:0}, {k:'pL', l:'Paver length (mm)', d:200}, {k:'pW', l:'Paver width (mm)', d:100}, {k:'joint', l:'Joint (mm)', d:3},
+    {k:'waste', l:'Waste (%)', d:8}, {k:'pPrice', l:'Paver price (<span class="cs">R</span> each)', d:4.2}, {k:'sbT', l:'Sub-base thickness (mm)', d:100}, {k:'sbPrice', l:'Sub-base gravel (<span class="cs">R</span> per m³)', d:480},
+    {k:'sandT', l:'Bedding sand (mm)', d:30}, {k:'edge', l:'Edge restraint length (m)', d:0}, {k:'edgePrice', l:'Edge restraint (<span class="cs">R</span> per m)', d:45}, {k:'lab', l:'Paving labour (<span class="cs">R</span> per m²)', d:160}]},
+  ext:{title:'Exterior painting', note:'Outside wall area comes from your Building measurements. Add extra areas such as garage doors, and the length of fascia and barge boards.', f:[
+    {k:'walls', l:'Outside walls', t:'chk', d:true}, {k:'roof', l:'Roof sheeting', t:'chk', d:false}, {k:'primer', l:'Primer coat', t:'chk', d:true},
+    {k:'area', l:'Extra area to paint (m²)', d:0}, {k:'fascia', l:'Fascia and barge boards (m)', d:0}, {k:'coats', l:'Coats', d:2},
+    {k:'cover', l:'Paint coverage (m² per litre)', d:8}, {k:'pCover', l:'Primer coverage (m² per litre)', d:10}, {k:'waste', l:'Extra for waste (%)', d:10},
+    {k:'price', l:'Paint (<span class="cs">R</span> per litre)', d:95}, {k:'pPrice', l:'Primer (<span class="cs">R</span> per litre)', d:70}, {k:'lab', l:'Labour including preparation (<span class="cs">R</span> per m²)', d:55}]},
+  pipes:{title:'Tubing and plumbing', note:'Pipe lengths per point are rule-of-thumb allowances for a typical house. Change the counts and prices to suit the job, and check the real layout on site.', f:[
+    {k:'basin', l:'Basins', d:0}, {k:'wc', l:'Toilets', d:0}, {k:'shower', l:'Showers', d:0}, {k:'bath', l:'Baths', d:0}, {k:'sink', l:'Kitchen sinks', d:0},
+    {k:'wm', l:'Washing machine points', d:0}, {k:'geyser', l:'Geyser connections', d:0}, {k:'tap', l:'Outside taps', d:0},
+    {k:'main', l:'Main supply from meter (m)', d:0}, {k:'sewer', l:'Sewer line (m)', d:0},
+    {k:'coldPrice', l:'Cold water pipe (<span class="cs">R</span> per m)', d:28}, {k:'hotPrice', l:'Hot water pipe (<span class="cs">R</span> per m)', d:45}, {k:'wastePrice', l:'Waste and sewer pipe (<span class="cs">R</span> per m)', d:60},
+    {k:'fitPrice', l:'Fittings, average (<span class="cs">R</span> each)', d:22}, {k:'waste', l:'Extra pipe for waste (%)', d:15}, {k:'lab', l:'Labour (<span class="cs">R</span> per point)', d:650}]},
+  win:{title:'Window maintenance', note:'Tick the jobs you will do, enter how many of each and the price each. Replacement parts are marked up like other materials. Services are not.', list:'win', f:[
+    {k:'n', l:'Windows on the job', d:0}]}
+};
+const WIN_TASKS = [
+  ['Clean frames and lubricate hinges and stays', 120, 'lab'], ['Reseal glass with silicone', 150, 'lab'], ['Re-putty and repaint steel frames', 380, 'lab'],
+  ['Sand and varnish timber frames', 450, 'lab'], ['Replace cracked glass pane', 650, 'mat'], ['Replace handle or stay', 180, 'mat'],
+  ['Replace rubber seals', 140, 'mat'], ['Repair or replace burglar bar', 400, 'mat'], ['Call-out and travel', 350, 'lab']];
+function defB(){
+  const b = {m:{ext:0, int:0, h:2.6, floor:0, foot:0, doors:0, wins:0},
+    mat:{mix:'ready', cWaste:5, ready:2600, cement:125, sand:480, stone:520}};
+  Object.keys(BSPEC).forEach(k => { b[k] = {inQuote:false}; BSPEC[k].f.forEach(f => { b[k][f.k] = f.d; }); });
+  b.conc.items = []; b.conc.next = 1;
+  b.win.tasks = WIN_TASKS.map((t, i) => ({id:i + 1, on:false, desc:t[0], qty:0, price:t[1], k:t[2]}));
+  return b;
+}
+function bfieldHTML(mod, f){
+  const id = 'bf-' + mod + '-' + f.k, bind = 'j.b.' + mod + '.' + f.k;
+  if (f.t === 'chk') return `<label class="chk"><input type="checkbox" id="${id}" data-bind="${bind}"> ${f.l}</label>`;
+  if (f.t === 'sel') return `<label class="f"><span>${f.l}</span><select id="${id}" data-bind="${bind}" data-k="t">${f.o.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>`;
+  return `<label class="f"><span>${f.l}</span><input id="${id}" inputmode="decimal" data-bind="${bind}"></label>`;
+}
+function renderBuild(){
+  $('#bt-gen').innerHTML = Object.keys(BSPEC).map(k => {
+    const s = BSPEC[k], chks = s.f.filter(f => f.t === 'chk'), rest = s.f.filter(f => f.t !== 'chk');
+    return `<div class="bt" data-bt="${k}" hidden>
+      <div class="card"><h3>${s.title}</h3><p class="note">${s.note}</p>
+        ${chks.length ? `<div class="sw">${chks.map(f => bfieldHTML(k, f)).join('')}</div>` : ''}
+        <div class="row">${rest.map(f => bfieldHTML(k, f)).join('')}</div>
+        ${s.list === 'conc' ? '<div id="conc-rows" style="display:grid;gap:12px"></div><div class="btns"><button type="button" data-act="conc-add">+ Add a pour</button></div>' : ''}
+        ${s.list === 'win' ? '<div id="win-rows" style="display:grid;gap:0"></div><div class="btns"><button type="button" data-act="win-all">Set ticked quantities to the number of windows</button></div>' : ''}
+      </div>
+      <div class="card"><h3>You need</h3><div id="bo-${k}"></div>
+        <label class="chk"><input type="checkbox" id="bi-${k}" data-bind="j.b.${k}.inQuote"> Include ${s.title.toLowerCase()} in the quote</label></div>
+    </div>`;
+  }).join('');
+}
+function renderBLists(){
+  $('#conc-rows').innerHTML = J.b.conc.items.length ? J.b.conc.items.map(it => `<div class="line" data-ls="conc" data-xid="${it.id}">
+    <label class="f full"><span>What is it</span><input data-lf="desc" data-t="1" value="${esc(it.desc)}" autocomplete="off" placeholder="e.g. Driveway"></label>
+    <label class="f"><span>Length (m)</span><input inputmode="decimal" data-lf="a" value="${val(it.a)}"></label>
+    <label class="f"><span>Width (m)</span><input inputmode="decimal" data-lf="b" value="${val(it.b)}"></label>
+    <label class="f"><span>Depth (m)</span><input inputmode="decimal" data-lf="c" value="${val(it.c)}"></label>
+    <label class="f"><span>Number of pours</span><input inputmode="decimal" data-lf="qty" value="${val(it.qty)}"></label>
+    <div class="full"><button class="ghost" type="button" data-act="conc-del">Remove</button></div></div>`).join('') : '<p class="note">No pours yet.</p>';
+  $('#win-rows').innerHTML = J.b.win.tasks.map(t => `<div class="pick" data-ls="win" data-xid="${t.id}" style="display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:10px 0;align-items:center">
+    <input type="checkbox" data-lf="on" ${t.on ? 'checked' : ''} aria-label="Do this job">
+    <span>${esc(t.desc)}</span>
+    <span></span><div class="row" style="grid-template-columns:1fr 1fr">
+      <label class="f"><span>How many</span><input inputmode="decimal" data-lf="qty" value="${val(t.qty)}"></label>
+      <label class="f"><span>Price each (<span class="cs">R</span>)</span><input inputmode="decimal" data-lf="price" value="${val(t.price)}"></label></div></div>`).join('');
+}
+function renderStages(){
+  const s = J.stages;
+  $('#stages').innerHTML = s.length ? s.map(x => `<div class="line" data-sid="${x.id}">
+    <label class="f full"><span>Payment stage</span><input data-sf="desc" data-t="1" value="${esc(x.desc)}" autocomplete="off"></label>
+    <label class="f"><span>Share of total (%)</span><input inputmode="decimal" data-sf="pct" value="${val(x.pct)}"></label>
+    <div style="display:flex;align-items:end"><button class="ghost" type="button" data-act="stage-del">Remove</button></div></div>`).join('') : '<p class="note">No stages. The deposit above is used instead.</p>';
+}
+function buildRefresh(){
+  const B = R.b;
+  Object.keys(BSPEC).forEach(k => {
+    const o = B.mods[k], el = document.getElementById('bo-' + k); if (!el) return;
+    el.innerHTML = (o.big ? `<div class="big"><b>${esc(o.big[0])}</b><span>${esc(o.big[1])}</span></div>` : '') +
+      o.msg.map(t => `<div class="msg warn">${esc(t)}</div>`).join('') +
+      (o.rows.length ? `<dl class="out">${o.rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>` : '') +
+      (o.lines.length ? `<div class="msg">Cost: <b>${money(o.lines.reduce((a, l) => a + l.a, 0))}</b> before markup, ${o.lines.length} quote line${o.lines.length === 1 ? '' : 's'}</div>` : '');
+  });
+  const m = J.b.m, op = R.b.open;
+  put('bm-open', nf(op) + ' m²');
+}
+
+/* ---------- materials list ---------- */
+let mlFilter = 'all';
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function qtyText(sx){ return String(sx).replace(new RegExp(' × ' + reEsc(CUR.sym) + ' [\\d .,]+$'), ''); }
+function matItems(){
+  const seen = {}, out = [];
+  (R ? R.q.lines : []).forEach(l => {
+    if (l.k !== 'mat') return;
+    const base = (l.g || '') + '|' + l.d; seen[base] = (seen[base] || 0) + 1;
+    const key = seen[base] > 1 ? base + '#' + seen[base] : base;
+    const rec = J.buy[key] || {st:'', note:''};
+    out.push({key, l, st:rec.st || '', note:rec.note || '', qty:qtyText(l.s)});
+  });
+  return out;
+}
+function renderMatList(){
+  const all = matItems(), cnt = {bought:0, na:0, tobuy:0}, cost = {bought:0, na:0, tobuy:0};
+  all.forEach(x => { const k = x.st === 'bought' ? 'bought' : x.st === 'na' ? 'na' : 'tobuy'; cnt[k]++; cost[k] += x.l.a; });
+  $('#ml-sum').innerHTML = all.length
+    ? `<b>${all.length}</b> material${all.length === 1 ? '' : 's'}: <b>${cnt.bought}</b> bought, <b>${cnt.na}</b> not available, <b>${cnt.tobuy}</b> still to buy.<br>Still to buy about ${esc(money(cost.tobuy))}, before markup.`
+    : 'No materials yet. Include painting, flooring or a building part in the quote, or add material items on the Quote tab.';
+  $$('#ml-filter [data-mf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mf === mlFilter)));
+  const shown = all.filter(x => mlFilter === 'all' || (mlFilter === 'bought' && x.st === 'bought') || (mlFilter === 'na' && x.st === 'na') || (mlFilter === 'tobuy' && x.st !== 'bought' && x.st !== 'na'));
+  let html = '', cur = null;
+  shown.forEach(x => {
+    if (x.l.g !== cur){ cur = x.l.g; html += `<div class="mgroup">${esc(cur || 'Items')}</div>`; }
+    html += `<div class="mrow st-${x.st || 'tobuy'}" data-bkey="${esc(x.key)}">
+      <div class="mi"><b>${esc(x.l.d)}</b><small>${esc(x.qty)}</small></div><div class="mc">${esc(money(x.l.a))}</div>
+      <div class="mb sw"><label class="chk"><input type="checkbox" data-bf="bought"${x.st === 'bought' ? ' checked' : ''}> Bought</label>
+        <label class="chk"><input type="checkbox" data-bf="na"${x.st === 'na' ? ' checked' : ''}> Not available</label></div>
+      <label class="f mn"><span>Note, for example supplier or substitute</span><input data-bf="note" value="${esc(x.note)}" autocomplete="off"></label></div>`;
+  });
+  $('#ml-rows').innerHTML = html || (all.length ? '<p class="note">Nothing in this view.</p>' : '');
+}
+function matCopy(which){
+  const m = $('#ml-msg'); m.hidden = false; m.className = 'msg';
+  const items = matItems().filter(x => which === 'na' ? x.st === 'na' : (x.st !== 'bought' && x.st !== 'na'));
+  if (!items.length){ m.textContent = which === 'na' ? 'No items are marked not available.' : 'Nothing is left to buy.'; return; }
+  const L = [(which === 'na' ? 'NOT AVAILABLE: ' : 'MATERIALS TO BUY: ') + (J.name || 'Job') + ' (' + J.quoteNo + ')', ''];
+  let g = null;
+  items.forEach(x => { if (x.l.g !== g){ g = x.l.g; L.push('== ' + String(g || 'Items').toUpperCase() + ' =='); } L.push('- ' + x.l.d + ': ' + x.qty + (x.note ? ' (' + x.note + ')' : '')); });
+  const txt = L.join('\n');
+  const fb = () => { $('#q-text').value = txt; m.className = 'msg warn'; m.textContent = 'Could not copy automatically. Open the Quote tab and use Show the text to copy it.'; };
+  try { navigator.clipboard.writeText(txt).then(() => { m.textContent = items.length + ' items copied.'; }, fb); } catch(err){ fb(); }
 }
 
 /* ---------- events ---------- */
@@ -1098,6 +1582,11 @@ function onEdit(e){
     if (el.checked && i >= 0) off.splice(i, 1);
     if (!el.checked && i < 0) off.push(id);
     touch(); return refresh();
+  }
+  if (el.id === 'cur-code'){
+    if (e.type === 'input') return;
+    const c = DB.settings.cur, row = CURRENCIES.find(x => x[0] === el.value); c.code = el.value; if (row && row[2]) c.sym = row[2];
+    initBinds(); return refresh();
   }
   if (el.dataset.bind){
     if (e.type === 'input' && el.tagName === 'SELECT') return;
@@ -1115,10 +1604,29 @@ function onEdit(e){
     touch(); if (el.dataset.f === 'name' || e.type === 'change') renderPicks();
     return refresh();
   }
+  const bk = el.closest('[data-bkey]');
+  if (bk && el.dataset.bf){
+    const key = bk.dataset.bkey, rec = J.buy[key] || (J.buy[key] = {st:'', note:''});
+    if (el.dataset.bf === 'note'){ rec.note = el.value; touch(); return save(); }
+    if (e.type === 'input') return;
+    rec.st = el.checked ? el.dataset.bf : ''; touch(); renderMatList(); return save();
+  }
   const ln = el.closest('[data-lid]');
   if (ln && el.dataset.lf){
     const l = J.lines.find(x => x.id == ln.dataset.lid); if (!l) return;
     l[el.dataset.lf] = el.dataset.t ? el.value : num(el.value);
+    touch(); return refresh();
+  }
+  const ls = el.closest('[data-ls]');
+  if (ls && el.dataset.lf){
+    const list = ls.dataset.ls === 'conc' ? J.b.conc.items : J.b.win.tasks, row = list.find(x => x.id == ls.dataset.xid); if (!row) return;
+    row[el.dataset.lf] = el.type === 'checkbox' ? el.checked : (el.dataset.t ? el.value : num(el.value));
+    touch(); return refresh();
+  }
+  const sg = el.closest('[data-sid]');
+  if (sg && el.dataset.sf){
+    const x = J.stages.find(y => y.id == sg.dataset.sid); if (!x) return;
+    x[el.dataset.sf] = el.dataset.t ? el.value : num(el.value);
     touch(); return refresh();
   }
   const it = el.closest('[data-iid]');
@@ -1148,22 +1656,26 @@ function download(name, text){
 function openJob(id){
   const j = DB.jobs.find(x => x.id === id); if (!j) return;
   J = j; DB.cur = id; $('#example-banner').hidden = !J.example;
-  initBinds(); renderRooms(); renderPicks(); renderLines(); refresh(); location.hash = 'rooms';
+  initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); refresh(); location.hash = 'rooms';
 }
 function restore(text){
   let o; try { o = JSON.parse(text); } catch(e){ return say('bk-msg', 'That is not a Site Pad backup. Nothing was changed.', true); }
   if (!sane(o)) return say('bk-msg', 'That is not a Site Pad backup. Nothing was changed.', true);
   if (armed !== 'restore'){ arm('restore'); return say('bk-msg', 'This replaces all jobs on this device. Tap the restore button again within 4 seconds to continue.', true); }
   armed = '';
-  o.settings = Object.assign(defSettings(), o.settings); o.settings.co = Object.assign(defSettings().co, o.settings.co); o.settings.q = Object.assign(defSettings().q, o.settings.q);
+  o.settings = Object.assign(defSettings(), o.settings); o.settings.cur = Object.assign(defSettings().cur, o.settings.cur); o.settings.co = Object.assign(defSettings().co, o.settings.co); o.settings.q = Object.assign(defSettings().q, o.settings.q);
   o.jobs.forEach(j => fixJob(j, o.settings)); if (!o.jobs.length) o.jobs.push(defJob(o.settings));
   DB = o; J = DB.jobs.find(j => j.id === DB.cur) || DB.jobs[0]; DB.cur = J.id;
-  initBinds(); renderRooms(); renderPicks(); renderLines(); renderItems(); renderLogo(); $('#example-banner').hidden = !J.example; refresh(); persist();
+  initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); renderItems(); renderLogo(); $('#example-banner').hidden = !J.example; refresh(); persist();
   say('bk-msg', 'Restored ' + DB.jobs.length + ' job(s).');
 }
 document.addEventListener('click', e => {
   const chip = e.target.closest('[data-x]');
   if (chip){ J.t.fall.x = Number(chip.dataset.x); touch(); initBinds(); return refresh(); }
+  const mf = e.target.closest('#ml-filter [data-mf]');
+  if (mf){ mlFilter = mf.dataset.mf; return renderMatList(); }
+  const bc = e.target.closest('#bt-chips [data-bt]');
+  if (bc){ curBt = bc.dataset.bt; return showBt(); }
   const tc = e.target.closest('#tool-chips [data-tool]');
   if (tc){ curTool = tc.dataset.tool; return showTool(); }
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1194,7 +1706,27 @@ document.addEventListener('click', e => {
     const pk = packCuts(J.t.cuts.list, J.t.cuts.stock, J.t.cuts.kerf);
     if (!pk.boards.length) return say('c-msg', 'Nothing to add. Enter your pieces first.', true);
     J.lines.push({id:J.nextLine++, desc:'Boards ' + nf(J.t.cuts.stock, 0) + ' mm', qty:pk.boards.length, unit:J.t.cuts.price, type:'mat'}); touch(); renderLines(); refresh();
-    say('c-msg', pk.boards.length + ' boards added to the quote. Set the board price above if it is still R 0,00.');
+    say('c-msg', pk.boards.length + ' boards added to the quote. Set the board price above if it is still ' + money(0) + '.');
+  } else if (a === 'b-fill-rooms'){
+    if (!(R.tf > 0)) return;
+    J.b.m.floor = Math.round(R.tf * 100) / 100; if (!(J.b.m.foot > 0)) J.b.m.foot = J.b.m.floor; touch(); initBinds(); refresh();
+  } else if (a === 'conc-add'){
+    const c = J.b.conc; c.items.push({id:c.next++, desc:'', a:0, b:0, c:0.1, qty:1}); touch(); renderBLists(); refresh();
+    const last = $$('[data-ls="conc"]').pop(); if (last) last.querySelector('input').focus();
+  } else if (a === 'conc-del'){
+    const id = Number(b.closest('[data-ls]').dataset.xid); J.b.conc.items = J.b.conc.items.filter(x => x.id !== id); touch(); renderBLists(); refresh();
+  } else if (a === 'win-all'){
+    J.b.win.tasks.forEach(t => { if (t.on) t.qty = J.b.win.n; }); touch(); renderBLists(); refresh();
+  } else if (a === 'stage-add'){
+    J.stages.push({id:J.nextStage++, desc:'', pct:0}); touch(); renderStages(); refresh();
+    const last = $$('[data-sid]').pop(); if (last) last.querySelector('input').focus();
+  } else if (a === 'stage-del'){
+    const id = Number(b.closest('[data-sid]').dataset.sid); J.stages = J.stages.filter(x => x.id !== id); touch(); renderStages(); refresh();
+  } else if (a === 'stage-preset'){
+    J.stages = [['Deposit before work starts', 30], ['Foundations and slab complete', 25], ['Roof on', 25], ['Completion', 20]].map((x, i) => ({id:J.nextStage + i, desc:x[0], pct:x[1]}));
+    J.nextStage += 4; touch(); renderStages(); refresh();
+  } else if (a === 'ml-copy-buy'){ matCopy('buy');
+  } else if (a === 'ml-copy-na'){ matCopy('na');
   } else if (a === 'new-job'){
     const j = defJob(DB.settings, J); DB.jobs.push(j); persist(); openJob(j.id);
     $('#job-name').focus();
@@ -1202,7 +1734,7 @@ document.addEventListener('click', e => {
     openJob(b.closest('[data-jid]').dataset.jid);
   } else if (a === 'dup-job'){
     const src = DB.jobs.find(x => x.id === b.closest('[data-jid]').dataset.jid); if (!src) return;
-    const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name = (src.name || 'Job') + ' (copy)'; c.status = 'draft'; c.example = false; c.date = todayISO(); c.created = c.updated = Date.now();
+    const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name = (src.name || 'Job') + ' (copy)'; c.status = 'draft'; c.example = false; c.buy = {}; c.date = todayISO(); c.created = c.updated = Date.now();
     c.quoteNo = DB.settings.q.prefix + String(DB.settings.q.next).padStart(4, '0'); DB.settings.q.next = Math.floor(DB.settings.q.next) + 1;
     DB.jobs.push(c); persist(); renderJobs();
   } else if (a === 'del-job'){
@@ -1210,7 +1742,7 @@ document.addEventListener('click', e => {
     if (armed !== 'del' + id){ arm('del' + id); return renderJobs(); }
     armed = ''; DB.jobs = DB.jobs.filter(x => x.id !== id);
     if (!DB.jobs.length) DB.jobs.push(defJob(DB.settings));
-    if (J.id === id){ J = DB.jobs[0]; DB.cur = J.id; initBinds(); renderRooms(); renderPicks(); renderLines(); $('#example-banner').hidden = !J.example; refresh(); }
+    if (J.id === id){ J = DB.jobs[0]; DB.cur = J.id; initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); $('#example-banner').hidden = !J.example; refresh(); }
     persist(); renderJobs();
   } else if (a === 'copy-quote'){
     const t = $('#q-text').value, m = $('#copy-msg'); m.hidden = false; m.className = 'msg';
@@ -1256,7 +1788,12 @@ document.addEventListener('change', e => {
 });
 
 /* ---------- tabs ---------- */
-const TABS = ['jobs','rooms','paint','floor','tools','quote','settings'];
+const TABS = ['jobs','rooms','paint','floor','build','tools','quote','list','setup'];
+let curBt = 'found';
+function showBt(){
+  $$('#bt-chips [data-bt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bt === curBt)));
+  $$('.bt').forEach(t => { t.hidden = t.dataset.bt !== curBt; });
+}
 function showTool(){
   $$('#tool-chips [data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === curTool)));
   $$('.tool').forEach(t => { t.hidden = t.dataset.tool !== curTool; });
@@ -1268,14 +1805,17 @@ function show(){
     $$('[data-tab="' + t + '"]').forEach(a => { if (t === n) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   });
   if (n === 'jobs') renderJobs();
+  if (n === 'build') showBt();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', show);
 
 DB = loadDB(); ST = DB.settings; J = DB.jobs.find(j => j.id === DB.cur) || DB.jobs[0]; DB.cur = J.id;
-initBinds(); renderRooms(); renderPicks(); renderLines(); renderItems(); renderLogo();
+renderBuild();
+$('#cur-code').innerHTML = CURRENCIES.map(c => `<option value="${c[0]}">${c[1]}${c[0] === 'OTH' ? '' : ' (' + c[0] + ')'}</option>`).join('');
+initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); renderItems(); renderLogo();
 $('#example-banner').hidden = !J.example;
-showTool(); refresh(); persist(); show();
+showTool(); showBt(); refresh(); persist(); show();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
 
