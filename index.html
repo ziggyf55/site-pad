@@ -164,6 +164,11 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   #qdoc,#qdoc *{visibility:visible}
   #qdoc{position:absolute;left:0;top:0;width:100%;border:0;padding:0}
 }
+#lock{position:fixed;inset:0;z-index:1000;background:var(--bg);display:grid;place-items:center;padding:24px}
+#lock[hidden]{display:none}
+#lock .box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;width:100%;max-width:340px;display:grid;gap:12px;text-align:center}
+#lock input{text-align:center;font-size:1.6rem;letter-spacing:.4em}
+body.locked > *:not(#lock){visibility:hidden}
 </style>
 
 <div class="wrap">
@@ -176,7 +181,19 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   </header>
 
   <!-- JOBS -->
-  <section class="view" id="v-jobs" hidden>
+  <div id="lock" hidden role="dialog" aria-modal="true" aria-label="Locked">
+  <div class="box">
+    <h2 style="margin:0">Site Pad is locked</h2>
+    <input id="lk-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN" placeholder="PIN">
+    <div class="msg warn" id="lk-msg" hidden></div>
+    <button class="primary" type="button" id="lk-go">Unlock</button>
+    <details><summary>Forgot PIN?</summary>
+      <p class="note">There is no way to recover a forgotten PIN. You can erase all data on this device and start again, then restore a backup if you have one.</p>
+      <div class="btns" style="justify-content:center"><button type="button" id="lk-erase">Erase everything on this device</button></div>
+    </details>
+  </div>
+</div>
+<section class="view" id="v-jobs" hidden>
     <h2>Jobs</h2>
     <div class="btns"><button class="primary" type="button" data-act="new-job">+ New job</button></div>
     <label class="f"><span>Search jobs</span><input id="job-search" type="search" placeholder="Job or customer name" autocomplete="off"></label>
@@ -186,6 +203,11 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   <!-- ROOMS -->
   <section class="view" id="v-rooms" hidden>
     <h2>Rooms</h2>
+    <div class="banner" id="pin-banner" hidden>
+      <strong>New here? Protect your jobs with a PIN.</strong>
+      <span>Your prices and customers stay on this phone. A PIN stops someone else opening them.</span>
+      <div class="btns"><button class="primary" type="button" id="pb-set">Set a PIN</button><button type="button" id="pb-no">Not now</button></div>
+    </div>
     <div class="banner" id="example-banner" hidden>
       <div>This is an example job so you can see how it works. Open Jobs and tap New job when you are ready to start your own.</div>
     </div>
@@ -645,6 +667,18 @@ pre.lay{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-w
   <!-- SETTINGS -->
   <section class="view" id="v-setup" hidden>
     <h2>Settings</h2>
+    <div class="card" id="pin-card">
+      <h3>PIN lock</h3>
+      <p class="note" id="pin-state"></p>
+      <label class="f" id="pc-old-w" hidden><span>Current PIN</span><input id="pc-old" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+      <div class="row">
+        <label class="f"><span>New PIN (4 to 6 digits)</span><input id="pc-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+        <label class="f"><span>Repeat new PIN</span><input id="pc-new2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+      </div>
+      <div class="btns"><button class="primary" type="button" id="pc-save">Save PIN</button><button type="button" id="pc-remove" hidden>Remove PIN</button></div>
+      <div class="msg" id="pc-msg" hidden></div>
+      <p class="note">The app locks when you open it and after a minute in the background. This is a screen lock, not encryption. If you forget the PIN you must erase the data on this device, so keep a backup.</p>
+    </div>
     <div class="card">
       <h3>Currency</h3>
       <div class="row">
@@ -1062,7 +1096,7 @@ const defSettings = () => ({v:2, vatRate:15, vatReg:true, cur:{code:'ZAR', sym:'
   co:{name:'', phone:'', email:'', addr:'', vatNo:'', bank:'', logo:''},
   q:{prefix:'Q', next:1, valid:14, markup:15, deposit:50,
     terms:'Prices include the materials and labour listed. Extra work outside this quote is priced separately. A deposit is payable before work starts and the balance on completion.'},
-  items:[], nextItem:1});
+  items:[], nextItem:1, pin:null, pinAsked:false});
 const defTools = () => ({
   stairs:{rise:2700, target:175, going:250},
   roof:{span:6, pitch:25, over:450, len:9, space:600, rr:250, rn:1000},
@@ -1666,7 +1700,7 @@ function restore(text){
   o.settings = Object.assign(defSettings(), o.settings); o.settings.cur = Object.assign(defSettings().cur, o.settings.cur); o.settings.co = Object.assign(defSettings().co, o.settings.co); o.settings.q = Object.assign(defSettings().q, o.settings.q);
   o.jobs.forEach(j => fixJob(j, o.settings)); if (!o.jobs.length) o.jobs.push(defJob(o.settings));
   DB = o; J = DB.jobs.find(j => j.id === DB.cur) || DB.jobs[0]; DB.cur = J.id;
-  initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); renderItems(); renderLogo(); $('#example-banner').hidden = !J.example; refresh(); persist();
+  initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); renderItems(); renderLogo(); $('#example-banner').hidden = !J.example; refresh(); persist(); pinRefresh();
   say('bk-msg', 'Restored ' + DB.jobs.length + ' job(s).');
 }
 document.addEventListener('click', e => {
@@ -1812,10 +1846,64 @@ window.addEventListener('hashchange', show);
 
 DB = loadDB(); ST = DB.settings; J = DB.jobs.find(j => j.id === DB.cur) || DB.jobs[0]; DB.cur = J.id;
 renderBuild();
+/* ---------- PIN lock ---------- */
+document.body.appendChild($('#lock'));
+const pinOK = p => /^\d{4,6}$/.test(p);
+async function pinHash(p, salt){
+  const t = salt + ':' + p;
+  try { if (window.crypto && crypto.subtle){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return 'a' + Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join(''); } } catch(e){}
+  let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return 'b' + h.toString(16);
+}
+const pinMsg = (id, t, kind) => { const e = $(id); e.hidden = !t; e.textContent = t || ''; e.className = 'msg' + (kind ? ' ' + kind : ''); };
+let lockFails = 0, lockUntil = 0;
+function lockNow(){ if (!DB.settings.pin) return; document.body.classList.add('locked'); $('#lock').hidden = false; $('#lk-pin').value = ''; pinMsg('#lk-msg',''); setTimeout(() => { try { $('#lk-pin').focus(); } catch(e){} }, 50); }
+function unlockNow(){ document.body.classList.remove('locked'); $('#lock').hidden = true; lockFails = 0; }
+function pinRefresh(){
+  const on = !!DB.settings.pin;
+  put('pin-state', on ? 'A PIN is set. Change it below or remove it.' : 'No PIN set. Anyone who opens this phone and the app can see your jobs.');
+  $('#pc-old-w').hidden = !on; $('#pc-remove').hidden = !on;
+  $('#pin-banner').hidden = on || DB.settings.pinAsked;
+}
+async function pinCheck(p){ return !!DB.settings.pin && (await pinHash(p, DB.settings.pin.s)) === DB.settings.pin.h; }
+$('#lk-go').addEventListener('click', async () => {
+  if (Date.now() < lockUntil){ pinMsg('#lk-msg', 'Too many tries. Wait ' + Math.ceil((lockUntil - Date.now())/1000) + ' seconds.', 'warn'); return; }
+  if (await pinCheck($('#lk-pin').value)) { unlockNow(); return; }
+  lockFails++; $('#lk-pin').value = '';
+  if (lockFails >= 5){ lockUntil = Date.now() + 30000; lockFails = 0; pinMsg('#lk-msg', 'Too many tries. Wait 30 seconds.', 'warn'); }
+  else pinMsg('#lk-msg', 'Wrong PIN.', 'warn');
+});
+$('#lk-pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lk-go').click(); });
+let eraseArmed = false;
+$('#lk-erase').addEventListener('click', () => {
+  if (!eraseArmed){ eraseArmed = true; $('#lk-erase').textContent = 'Tap again to erase everything'; setTimeout(() => { eraseArmed = false; $('#lk-erase').textContent = 'Erase everything on this device'; }, 5000); return; }
+  try { localStorage.removeItem(KEY2); localStorage.removeItem(KEY1); } catch(e){}
+  window.onpagehide = null; location.reload();
+});
+$('#pc-save').addEventListener('click', async () => {
+  const o = $('#pc-old').value, n = $('#pc-new').value, n2 = $('#pc-new2').value;
+  if (DB.settings.pin && !(await pinCheck(o))) return pinMsg('#pc-msg', 'The current PIN is wrong.', 'warn');
+  if (!pinOK(n)) return pinMsg('#pc-msg', 'Use 4 to 6 digits, numbers only.', 'warn');
+  if (n !== n2) return pinMsg('#pc-msg', 'The two new PINs do not match.', 'warn');
+  const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  DB.settings.pin = {s:salt, h:await pinHash(n, salt)}; DB.settings.pinAsked = true;
+  ['#pc-old','#pc-new','#pc-new2'].forEach(i => $(i).value = '');
+  pinMsg('#pc-msg', 'PIN saved. Copy a backup too, in case you forget it.', 'ok'); pinRefresh(); persist();
+});
+$('#pc-remove').addEventListener('click', async () => {
+  if (!(await pinCheck($('#pc-old').value))) return pinMsg('#pc-msg', 'Enter the current PIN above to remove it.', 'warn');
+  DB.settings.pin = null; $('#pc-old').value = ''; pinMsg('#pc-msg', 'PIN removed.', 'ok'); pinRefresh(); persist();
+});
+$('#pb-set').addEventListener('click', () => { location.hash = 'setup'; setTimeout(() => { try { $('#pc-new').focus(); } catch(e){} }, 100); });
+$('#pb-no').addEventListener('click', () => { DB.settings.pinAsked = true; pinRefresh(); persist(); });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+  else if (DB.settings.pin && hiddenAt && Date.now() - hiddenAt > 60000) lockNow();
+});
 $('#cur-code').innerHTML = CURRENCIES.map(c => `<option value="${c[0]}">${c[1]}${c[0] === 'OTH' ? '' : ' (' + c[0] + ')'}</option>`).join('');
 initBinds(); renderRooms(); renderPicks(); renderLines(); renderBLists(); renderStages(); renderItems(); renderLogo();
 $('#example-banner').hidden = !J.example;
-showTool(); showBt(); refresh(); persist(); show();
+showTool(); showBt(); refresh(); persist(); show(); pinRefresh(); lockNow();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
 
