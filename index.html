@@ -595,6 +595,15 @@ body.locked > *:not(#lock):not(#lic){visibility:hidden}
           <select id="q-status" data-bind="j.status" data-k="t"><option value="draft">Draft</option><option value="sent">Sent</option><option value="accepted">Accepted</option><option value="done">Done and paid</option><option value="lost">Not accepted</option></select></label>
       </div>
     </div>
+    <div class="card" id="fx-card">
+      <h3>Quote currency</h3>
+      <label class="f"><span>Show this quote in</span><select id="fx-sel" data-k="t"></select></label>
+      <div id="fx-rate-w" hidden>
+        <label class="f"><span id="fx-rate-l">Rate</span><input id="fx-rate" inputmode="decimal" autocomplete="off"></label>
+        <p class="note" id="fx-note"></p>
+      </div>
+      <p class="note">You keep entering prices in your own currency. Only the quotation and its text are converted, using the rate you type. The materials list stays in your currency.</p>
+    </div>
     <div class="card">
       <h3>Add your own items</h3>
       <p class="note">Plumbing fittings, carpentry, call-out fees, anything the calculators do not cover.</p>
@@ -854,8 +863,9 @@ function volCalc(v){
   if (v.shape === 'pipe') return Math.PI*Math.pow(v.id/2,2)*v.len*1000/1e6;
   return Math.PI*Math.pow(v.d/2,2)*v.h/1e6;
 }
-function compute(j, st){
+function compute(j, st, base){
   const out = {};
+  const fx = (!base && j.qcur && st.rates && st.rates[j.qcur] && st.rates[j.qcur].rate > 0) ? st.rates[j.qcur].rate : 0;
   out.rooms = j.rooms.map(r => roomCalc(r, j));
   out.tf = 0; out.tw = 0; out.tp = 0;
   out.rooms.forEach(c => { out.tf += c.floor; out.tw += c.walls; out.tp += c.per; });
@@ -898,13 +908,14 @@ function compute(j, st){
     if (f.useSkirt && sk > 0) lines.push({g:'Flooring', d:'Skirting', s:o.skPieces + ' × 2,4 m', a:o.skC, k:'mat'});
     lines.push({g:'Flooring', d:'Flooring labour', s:nf(fa) + ' m²' + (f.useSkirt ? ' plus skirting' : ''), a:o.lab, k:'lab'});
   }
-  j.lines.forEach(l => { const a = r2(l.qty * l.unit); if (l.desc || a) lines.push({g:'Extras', d:l.desc || 'Item', s:nf(l.qty) + ' × ' + money(l.unit), a, k:l.type}); });
+  if (fx) lines.forEach(l => { l.a = r2(l.a / fx); });
+  j.lines.forEach(l => { const u = fx ? r2(l.unit / fx) : l.unit, a = r2(l.qty * u); if (l.desc || a) lines.push({g:'Extras', d:l.desc || 'Item', s:nf(l.qty) + ' × ' + money(u), a, k:l.type}); });
   const mk = j.markup / 100;
   lines.forEach(l => { l.disp = l.k === 'mat' ? r2(l.a * (1 + mk)) : l.a; });
   const cost = r2(lines.reduce((a,l) => a + l.a, 0));
   const sub = r2(lines.reduce((a,l) => a + l.disp, 0));
   const cont = r2(sub * Math.min(j.contingency || 0, 100) / 100);
-  const disc = Math.min(j.discount, r2(sub + cont)), net = r2(sub + cont - disc);
+  const disc = Math.min(fx ? r2(j.discount / fx) : j.discount, r2(sub + cont)), net = r2(sub + cont - disc);
   const vat = j.vat ? r2(net * st.vatRate / 100) : 0, total = r2(net + vat), deposit = r2(total * Math.min(j.deposit, 100) / 100);
   const stages = j.stages.map(x => ({desc:x.desc, pct:x.pct, amt:r2(total * x.pct / 100)}));
   const pctSum = r2(j.stages.reduce((a, x) => a + x.pct, 0));
@@ -1111,7 +1122,7 @@ const defSettings = () => ({v:2, vatRate:15, vatReg:true, cur:{code:'ZAR', sym:'
   co:{name:'', phone:'', email:'', addr:'', vatNo:'', bank:'', logo:''},
   q:{prefix:'Q', next:1, valid:14, markup:15, deposit:50,
     terms:'Prices include the materials and labour listed. Extra work outside this quote is priced separately. A deposit is payable before work starts and the balance on completion.'},
-  items:[], nextItem:1, pin:null, pinAsked:false});
+  items:[], nextItem:1, pin:null, pinAsked:false, rates:{}});
 const defTools = () => ({
   stairs:{rise:2700, target:175, going:250},
   roof:{span:6, pitch:25, over:450, len:9, space:600, rr:250, rn:1000},
@@ -1128,7 +1139,7 @@ function defJob(st, base){
     doorA:1.6, winA:1.44, rooms:[], nextRoom:1,
     paint:{walls:true, ceil:true, coats:2, cover:10, waste:10, price:70, lab:45, inQuote:true, off:[]},
     floor:Object.assign({type:'plank', useUnder:true, useAdh:false, useSkirt:true, under:30, kg:4.5, bag:20, bagPrice:140, skPrice:48, skLab:35, inQuote:true, off:[], saved:{}}, PLANK),
-    t:defTools(), lines:[], nextLine:1, markup:st.q.markup, discount:0, deposit:st.q.deposit, contingency:0, stages:[], nextStage:1, buy:{}, b:defB(), vat:!!st.vatReg};
+    t:defTools(), lines:[], nextLine:1, markup:st.q.markup, discount:0, deposit:st.q.deposit, contingency:0, stages:[], nextStage:1, buy:{}, b:defB(), vat:!!st.vatReg, qcur:''};
   if (base){
     j.doorA = base.doorA; j.winA = base.winA;
     j.paint = Object.assign({}, base.paint, {off:[]});
@@ -1215,6 +1226,7 @@ const ctx = () => ({j:J, s:DB.settings});
 const getp = (o,p) => p.split('.').reduce((a,k) => a == null ? a : a[k], o);
 const setp = (o,p,v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a,k) => a[k], o)[last] = v; };
 function initBinds(){
+  fxFillSel();
   $$('[data-bind]').forEach(el => {
     const v = getp(ctx(), el.dataset.bind);
     if (el.type === 'checkbox') el.checked = !!v; else el.value = val(v);
@@ -1308,7 +1320,7 @@ function applyCur(){
 let R = null, curTool = 'stairs';
 function refresh(){
   applyCur();
-  R = compute(J, DB.settings);
+  R = compute(J, DB.settings, true);
   put('hd-job', J.name || 'New job');
   $$('.room').forEach(card => {
     const i = J.rooms.findIndex(x => x.id == card.dataset.rid); if (i < 0) return;
@@ -1392,8 +1404,34 @@ function toolsRefresh(){
   put('v-note', V.shape === 'pipe' ? 'Use the inside diameter of the pipe, not the outside.' : 'Check the maker\'s rated volume on the label. This is the volume of the shape you entered.');
   $$('[data-shape]').forEach(e => { e.hidden = e.dataset.shape !== V.shape; });
 }
+function fxInfo(){
+  const st = DB.settings, code = J.qcur; if (!code) return null;
+  const c = CURRENCIES.find(x => x[0] === code); if (!c) return null;
+  const r = st.rates && st.rates[code], rate = r && r.rate > 0 ? r.rate : 0;
+  return {code, name:c[1], sym:c[2] || code, rate, date:r ? r.date : ''};
+}
+function fxFillSel(){
+  const sel = document.getElementById('fx-sel'); if (!sel || !DB) return;
+  const base = DB.settings.cur.code;
+  sel.innerHTML = '<option value="">Same as my prices</option>' + CURRENCIES.filter(c => c[0] !== base && c[0] !== 'OTH').map(c => `<option value="${c[0]}">${c[1]} (${c[0]})</option>`).join('');
+  sel.value = J && J.qcur || '';
+}
 function quoteRefresh(){
-  const st = DB.settings, q = R.q, co = st.co;
+  const saved = CUR;
+  try { quoteRefresh0(); } finally { CUR = saved; }
+}
+function quoteRefresh0(){
+  const st = DB.settings, co = st.co, fi = fxInfo(), fxOn = !!(fi && fi.rate > 0);
+  const baseSym = CUR.sym;
+  const note = $('#fx-note'), rw = $('#fx-rate-w'); rw.hidden = !fi;
+  if (fi){
+    put('fx-rate-l', '1 ' + fi.name + ' equals how many ' + baseSym + '?');
+    const inp = $('#fx-rate'); if (document.activeElement !== inp) inp.value = fi.rate ? String(fi.rate).replace('.', CUR.dec) : '';
+    note.textContent = fxOn ? 'Rate entered ' + fi.date + '. Update it whenever the rate changes. Cost, profit and every amount on the quotation below are converted.' : 'Enter the rate to convert this quote. Until then it shows in ' + baseSym + '.';
+  }
+  if (fxOn){ const stl = fi.code === 'USD' ? 'us' : st.cur.style; CUR = {code:fi.code, sym:fi.sym, dec:stl === 'us' ? '.' : ',', grp:stl === 'us' ? ',' : '\u00a0'}; }
+  const q = compute(J, st).q;
+  const fxLine = fxOn ? 'Converted from ' + baseSym + ' at 1 ' + fi.code + ' = ' + baseSym + '\u00a0' + nf(fi.rate, 4) + ' (rate of ' + fi.date + ')' : '';
   put('vat-rate-l', nf(st.vatRate, 1));
   put('y-mat', money(q.mat)); put('y-lab', money(q.lab)); put('y-mk', money(q.markup)); put('y-pr', money(q.profit));
   put('y-pc', q.net > 0 ? nf(q.profit / q.net * 100, 1) + ' %' : '-');
@@ -1434,6 +1472,7 @@ function quoteRefresh(){
     </div>
     ${hasSt ? `<div class="sec"><span class="lab">Payment schedule</span><div class="tbl"><table><tbody>${q.stages.map(x => `<tr><td>${esc(x.desc || 'Payment')} <small>${nf(x.pct, 1)}%</small></td><td>${money(x.amt)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     ${co.bank ? `<div class="sec"><span class="lab">Payment details</span><p class="pre">${esc(co.bank)}</p></div>` : ''}
+    ${fxOn ? `<div class="sec"><span class="lab">Currency</span><p class="pre muted">${esc(fxLine)}.</p></div>` : ''}
     ${q.est ? `<div class="sec"><span class="lab">Note on quantities</span><p class="pre muted">Quantities for building work are estimates taken from the plan and measurements supplied. They are not a certified bill of quantities, and amounts may change once the work is measured on site.</p></div>` : ''}
     ${st.q.terms ? `<div class="sec"><span class="lab">Terms</span><p class="pre muted">${esc(st.q.terms)}</p></div>` : ''}`;
   const L = [];
@@ -1443,6 +1482,7 @@ function quoteRefresh(){
   if (cust.name) L.push('For: ' + cust.name);
   L.push('Date: ' + longDate(J.date) + ' (valid until ' + longDate(J.date, Math.floor(st.q.valid)) + ')');
   if (CUR.code) L.push('All amounts in ' + CUR.code);
+  if (fxOn) L.push(fxLine);
   L.push('');
   let lg = null, ls = 0;
   const endG = () => { if (grouped && lg !== null) L.push('  Subtotal: ' + money(r2(ls)), ''); ls = 0; };
@@ -1861,6 +1901,14 @@ window.addEventListener('hashchange', show);
 
 DB = loadDB(); ST = DB.settings; J = DB.jobs.find(j => j.id === DB.cur) || DB.jobs[0]; DB.cur = J.id;
 renderBuild();
+/* ---------- Quote currency ---------- */
+document.getElementById('fx-sel').addEventListener('change', e => { J.qcur = e.target.value; touch(); refresh(); });
+document.getElementById('fx-rate').addEventListener('input', e => {
+  const code = J.qcur; if (!code) return;
+  const v = num(e.target.value); DB.settings.rates = DB.settings.rates || {};
+  if (v > 0) DB.settings.rates[code] = {rate:v, date:todayISO()}; else delete DB.settings.rates[code];
+  touch(); refresh();
+});
 /* ---------- Licence key ---------- */
 document.body.appendChild($('#lic'));
 const LIC_ON = true;
